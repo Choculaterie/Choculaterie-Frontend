@@ -1,5 +1,6 @@
 import { MediaSkeletonDirective } from '../../shared/directives/media-skeleton.directive';
 import { scrollIntoViewSoon, scrollBackTo } from '../../shared/utils/scroll';
+import { ImageRevealQueue } from '../../shared/components/schematic-card/image-reveal-queue';
 import { Component, OnInit, OnDestroy, inject, signal, computed, effect, Injector, ElementRef, ViewChild, afterNextRender } from '@angular/core';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -35,6 +36,7 @@ import { DropZoneDirective } from '../../shared/directives/drop-zone.directive';
 @Component({
     selector: 'app-schematics-list',
     standalone: true,
+    providers: [ImageRevealQueue],
     imports: [MediaSkeletonDirective, TPipe,
         FormsModule,
         ReactiveFormsModule,
@@ -72,7 +74,16 @@ export class SchematicsListComponent implements OnInit, OnDestroy {
     private injector = inject(Injector);
     private gridResizeObserver?: ResizeObserver;
 
+    private readonly revealQueue = inject(ImageRevealQueue);
+
     constructor() {
+        effect(() => {
+            const cols = this.schematicColumns();
+            const rows = Math.max(0, ...cols.map(c => c.length));
+            const ids: string[] = [];
+            for (let r = 0; r < rows; r++) for (const col of cols) if (col[r]) ids.push(col[r].item.id);
+            this.revealQueue.setOrder(ids);
+        });
 
         effect(() => {
             if (!this.loading()) {

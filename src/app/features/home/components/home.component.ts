@@ -1,5 +1,6 @@
 import { OpaqueBoundsDirective, type OpaqueBounds } from '../../../shared/directives/opaque-bounds.directive';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ImageRevealQueue } from '../../../shared/components/schematic-card/image-reveal-queue';
 import { Component, OnInit, OnDestroy, inject, signal, computed, effect, Injector, ElementRef, ViewChild, afterNextRender } from '@angular/core';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Router, RouterLink } from '@angular/router';
@@ -18,6 +19,7 @@ import { BillingService } from '../../../api/billing';
 @Component({
     selector: 'app-home',
     standalone: true,
+    providers: [ImageRevealQueue],
     imports: [OpaqueBoundsDirective, TPipe, MatTooltipModule, 
         RouterLink,
         MatCardModule,
@@ -54,7 +56,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     readonly isAuthenticated = this.session.isAuthenticated;
     readonly currentUsername = computed(() => this.session.user()?.username ?? '');
 
+    private readonly revealQueue = inject(ImageRevealQueue);
+
     constructor() {
+        effect(() => this.revealQueue.setOrder(this.rawSchematics().map(s => s.id)));
         effect(() => {
             if (!this.loadingSchematics()) {
                 afterNextRender(() => this.attachGridObserver(), { injector: this.injector });

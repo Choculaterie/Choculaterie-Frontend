@@ -1,4 +1,4 @@
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 
 @Component({
     selector: 'app-skeleton-img',
@@ -7,19 +7,22 @@ import { Component, effect, input, signal } from '@angular/core';
         '[style.border-radius]': 'borderRadius()',
     },
     template: `
-        @if (!loaded()) {
+        @if (!shown()) {
         <div class="skeleton-placeholder" [style.height]="height()" [style.border-radius]="borderRadius()"></div>
         }
+        @if (src()) {
         <img
             [src]="src()"
             [alt]="alt()"
-            [class.loaded]="loaded()"
+            [class.loaded]="shown()"
             [style.height]="height()"
-            [style.object-fit]="objectFit()"
+            [style.object-fit]="objectFit() ?? 'cover'"
             [attr.fetchpriority]="fetchPriority()"
-            (load)="loaded.set(true)"
-            (error)="loaded.set(true)"
+            [attr.crossorigin]="crossOrigin()"
+            (load)="onLoad($event)"
+            (error)="loaded.set(true); imageError.emit()"
         />
+        }
     `,
     styles: [`
         :host { display: block; position: relative; overflow: hidden; }
@@ -55,14 +58,24 @@ import { Component, effect, input, signal } from '@angular/core';
     `],
 })
 export class SkeletonImgComponent {
-    src = input.required<string>();
+    src = input.required<string | null>();
     alt = input('');
     height = input('160px');
     borderRadius = input('inherit');
-    objectFit = input('cover');
+    objectFit = input<string | null>('cover');
     fetchPriority = input<'high' | 'low' | 'auto'>('auto');
+    crossOrigin = input<'anonymous' | null>(null);
+    hold = input(false);
+    imageLoad = output<HTMLImageElement>();
+    imageError = output<void>();
 
     readonly loaded = signal(false);
+    readonly shown = computed(() => this.loaded() && this.objectFit() !== null && !this.hold());
+
+    onLoad(event: Event): void {
+        this.loaded.set(true);
+        this.imageLoad.emit(event.target as HTMLImageElement);
+    }
 
     constructor() {
         effect(() => {

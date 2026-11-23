@@ -93,7 +93,6 @@ export class PremiumComponent implements OnInit, OnDestroy {
     private fireworkSounds?: Record<string, HTMLAudioElement>;
     private readonly fireworkEls = viewChildren<ElementRef<HTMLVideoElement>>('firework');
     readonly devTools = ['localhost', '127.0.0.1'].includes(location.hostname);
-    readonly isAdmin = computed(() => this.session.user()?.role?.toLowerCase() === 'admin');
     private fireworkTimers: ReturnType<typeof setTimeout>[] = [];
     private beforeSimulation: OwnSubscriptionResponse | null = null;
     readonly now = signal(Date.now());

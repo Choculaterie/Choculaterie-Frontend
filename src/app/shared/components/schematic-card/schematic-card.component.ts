@@ -13,6 +13,7 @@ import { UserLinkComponent } from '../user-link/user-link.component';
 import { NumberFormatPipe } from '../../pipes/number-format.pipe';
 import { SkeletonImgComponent } from '../skeleton-img/skeleton-img.component';
 import { environment } from '../../../environments/environment';
+import { ImageRevealQueue } from './image-reveal-queue';
 
 
 @Component({
@@ -39,71 +40,57 @@ export class SchematicCardComponent {
     schematic = input.required<SchematicListItemResponse>();
     priority = input<'high' | 'low' | 'auto'>('auto');
     private router = inject(Router);
-    private imageCheckRequestId = 0;
+    readonly revealQueue = inject(ImageRevealQueue, { optional: true });
+    readonly loadAllowed = computed(() => !this.revealQueue || this.revealQueue.canLoad(this.schematic().id));
+    readonly held = computed(() => !!this.revealQueue && !this.revealQueue.isRevealed(this.schematic().id));
 
     readonly imageUrl = computed(() => {
         const filePath = this.schematic().filePath;
         if (!filePath) {
             return null;
         }
-        return filePath.startsWith('http')
+        const url = filePath.startsWith('http')
             ? filePath
             : `${environment.apiBasePath}/images/schematics/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+        return url.replace('/images/schematics/', '/images/schematics/thumb/640/');
     });
     readonly imageFit = signal<'cover' | 'contain' | null>(null);
 
     constructor() {
         effect(() => {
             const url = this.imageUrl();
-            if (!url) {
-                this.imageFit.set(null);
-                return;
-            }
-
-            const cachedFit = SchematicCardComponent.imageFitCache.get(url);
-            if (cachedFit) {
-                this.imageFit.set(cachedFit);
-                return;
-            }
-
-            const requestId = ++this.imageCheckRequestId;
-            this.imageFit.set(null);
-            this.checkImageTransparency(url).then(transparent => {
-                if (requestId !== this.imageCheckRequestId) {
-                    return;
-                }
-                const fit = transparent ? 'contain' : 'cover';
-                SchematicCardComponent.imageFitCache.set(url, fit);
-                this.imageFit.set(fit);
-            });
+            this.imageFit.set(url ? SchematicCardComponent.imageFitCache.get(url) ?? null : null);
         });
     }
 
-    private checkImageTransparency(url: string): Promise<boolean> {
-        return new Promise(resolve => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                try {
-                    const size = 64;
-                    const canvas = document.createElement('canvas');
-                    canvas.width = size;
-                    canvas.height = size;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) { resolve(false); return; }
-                    ctx.drawImage(img, 0, 0, size, size);
-                    const data = ctx.getImageData(0, 0, size, size).data;
-                    for (let i = 3; i < data.length; i += 4) {
-                        if (data[i] < 255) { resolve(true); return; }
-                    }
-                    resolve(false);
-                } catch {
-                    resolve(false);
-                }
-            };
-            img.onerror = () => resolve(false);
-            img.src = url;
-        });
+    onImageLoad(img: HTMLImageElement): void {
+        this.revealQueue?.markDone(this.schematic().id);
+        const url = this.imageUrl();
+        if (!url || this.imageFit() !== null) {
+            return;
+        }
+        const fit = this.isTransparent(img) ? 'contain' : 'cover';
+        SchematicCardComponent.imageFitCache.set(url, fit);
+        this.imageFit.set(fit);
+    }
+
+    private isTransparent(img: HTMLImageElement): boolean {
+        try {
+            const size = 64;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { return false; }
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            for (let i = 3; i < data.length; i += 4) {
+                if (data[i] < 255) { return true; }
+            }
+            return false;
+        } catch {
+            return false;
+        }
     }
 
     private readonly maxTags = 3;

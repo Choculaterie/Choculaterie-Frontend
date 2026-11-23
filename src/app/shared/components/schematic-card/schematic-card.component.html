@@ -1,12 +1,9 @@
 <a class="card-link" [routerLink]="['/schematics', schematic().id]">
     <mat-card class="schematic-card" appearance="outlined">
         @if (imageUrl(); as imageUrl) {
-        @if (imageFit(); as imageFit) {
-        <app-skeleton-img [src]="imageUrl" [alt]="schematic().name" height="160px" borderRadius="12px 12px 0 0"
-            class="card-img" [objectFit]="imageFit" [fetchPriority]="priority()" />
-        } @else {
-        <div class="card-img-loading" aria-hidden="true"></div>
-        }
+        <app-skeleton-img [src]="loadAllowed() ? imageUrl : null" [alt]="schematic().name" height="160px" borderRadius="12px 12px 0 0"
+            class="card-img" [objectFit]="imageFit()" [fetchPriority]="priority()" crossOrigin="anonymous"
+            [hold]="held()" (imageLoad)="onImageLoad($event)" (imageError)="revealQueue?.markDone(schematic().id)" />
         } @else {
         <div class="card-img-placeholder">
             <mat-icon svgIcon="mc:weapons/pickaxe"></mat-icon>

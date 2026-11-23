@@ -2,11 +2,6 @@
     <button mat-icon-button class="back-btn" (click)="goBack()" [matTooltip]="'Back' | t">
         <mat-icon svgIcon="mc:arrows/arrow_left"></mat-icon>
     </button>
-    @if (isAdmin()) {
-    <button mat-icon-button class="test-fireworks-btn" (click)="celebrate('stripe')" [matTooltip]="'Test fireworks' | t">
-        <mat-icon svgIcon="mc:ui/star_thick"></mat-icon>
-    </button>
-    }
     <header class="premium-header">
         <h1>{{ 'Choculaterie Premium' | t }}</h1>
         <p>{{ 'Support the project and unlock extra perks.' | t }}</p>
@@ -15,7 +10,7 @@
     @if (foundersLeft() > 0) {
     <div class="founder-banner settle-in">
         <img src="/founder.png" alt="" aria-hidden="true" class="founder-icon" draggable="false" />
-        <span>{{ 'First 100 supporters get the Founder badge' | t }} &middot; <strong>{{ foundersLeft() }} {{ 'left' | t }}</strong></span>
+        <span>{{ 'First 100 supporters get the Founder badge' | t }}</span>
     </div>
     }
 
