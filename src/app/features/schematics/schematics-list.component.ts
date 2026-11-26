@@ -92,8 +92,6 @@ export class SchematicsListComponent implements OnInit, OnDestroy {
         });
     }
 
-    private pendingScrollRestore: number | null = null;
-
     private readonly rawSchematics = signal<SchematicListItemResponse[]>([]);
     private readonly numColumns = signal(1);
     readonly schematics = computed(() => this.rawSchematics());
@@ -196,12 +194,6 @@ export class SchematicsListComponent implements OnInit, OnDestroy {
     private authorInput$ = new Subject<string>();
 
     ngOnInit(): void {
-
-        const saved = sessionStorage.getItem('schematics_scroll');
-        if (saved) {
-            this.pendingScrollRestore = parseInt(saved, 10);
-            sessionStorage.removeItem('schematics_scroll');
-        }
 
         this.schematicsApi.getApiSchematicsTags({ params: { lang: getLocale() } })
             .subscribe(tags => this.allowedTags.set(tags));
@@ -319,12 +311,6 @@ export class SchematicsListComponent implements OnInit, OnDestroy {
                 this.totalCount.set(res.totalCount as any);
                 this.pageSize.set(this.normalizePageSize(res.pageSize as number | null | undefined));
                 this.loading.set(false);
-
-                if (this.pendingScrollRestore != null) {
-                    const y = this.pendingScrollRestore;
-                    this.pendingScrollRestore = null;
-                    setTimeout(() => window.scrollTo(0, y));
-                }
             },
             error: () => this.loading.set(false),
         });
@@ -332,7 +318,6 @@ export class SchematicsListComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.gridResizeObserver?.disconnect();
-        sessionStorage.setItem('schematics_scroll', String(window.scrollY));
     }
 
     onPageChange(event: PageEvent): void {

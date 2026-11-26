@@ -11,6 +11,7 @@ import { TitleSpotlightComponent } from './shared/components/title-spotlight/tit
 import { AdminService } from './api/admin';
 import { RealtimeService } from './core/services/realtime.service';
 import { ThemeService } from './core/services/theme.service';
+import { ScrollRestoreService } from './core/services/scroll-restore.service';
 import { translateText } from './core/i18n/translation.store';
 import { PAGE_TITLES } from './i18n/labels';
 
@@ -29,6 +30,7 @@ export class App implements OnInit {
   readonly realtime = inject(RealtimeService);
 
   private _theme = inject(ThemeService);
+  private readonly scrollRestore = inject(ScrollRestoreService);
 
   private readonly siteName = 'Choculaterie';
 
@@ -55,6 +57,7 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
+    this.scrollRestore.init();
 
     this.adminApi.getApiAdminLiveMessages().subscribe({
       next: (res) => this.realtime.seedAnnouncements(res),
