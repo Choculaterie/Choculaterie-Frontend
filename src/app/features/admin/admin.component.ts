@@ -1184,17 +1184,6 @@ export class AdminComponent implements OnInit, OnDestroy {
     }
 
     private readonly promoBanner = inject(PromoBannerService);
-    emailPreviewTo = 'margot@choculaterie.com';
-    readonly sendingPreviews = signal(false);
-
-    sendEmailPreviews(): void {
-        this.sendingPreviews.set(true);
-        this.http.post<{ sent: number }>('/api/Admin/email-previews', { to: this.emailPreviewTo.trim() }).subscribe({
-            next: (r) => { this.sendingPreviews.set(false); this.toast.success(`${r.sent} preview emails sent`); },
-            error: (err) => { this.sendingPreviews.set(false); this.toast.error(err?.error?.message ?? ADMIN.failed); },
-        });
-    }
-
     readonly trackPromotion = (_: number, p: AdminPromotionResponse) => p.id;
 
     setPromotionPlacements(p: AdminPromotionResponse, placements: string[]): void {

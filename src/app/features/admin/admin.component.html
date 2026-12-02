@@ -715,14 +715,6 @@
             <div class="tab-content" appDropZone [fullPage]="true" [dropDisabled]="selectedTab() !== adminTab.promotions"
                 accept="image/*" (filesDrop)="onPromotionFilesDropped($event)">
                 <div class="video-toolbar promotion-toolbar">
-                    <mat-form-field appearance="outline" class="email-preview-field">
-                        <mat-label>{{ 'Email previews to' | t }}</mat-label>
-                        <input matInput [(ngModel)]="emailPreviewTo" type="email" />
-                    </mat-form-field>
-                    <button mat-stroked-button type="button" [disabled]="sendingPreviews()" (click)="sendEmailPreviews()">
-                        <mat-icon svgIcon="mc:communication/mail" matButtonIcon></mat-icon>
-                        <span>{{ 'Send email previews' | t }}</span>
-                    </button>
                     <button mat-flat-button type="button" (click)="togglePromotionForm()">
                         <mat-icon [svgIcon]="showPromotionForm() ? 'mc:letters/X' : 'mc:math/plus'" matButtonIcon></mat-icon>
                         <span>{{ (showPromotionForm() ? 'Cancel' : 'New Promotion') | t }}</span>
