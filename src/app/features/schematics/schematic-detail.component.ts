@@ -771,7 +771,7 @@ export class SchematicDetailComponent implements OnInit {
         if (name.endsWith('_wall_sign')) return name.replace('_wall_sign', '_sign');
         if (name.endsWith('_wall_banner')) return name.replace('_wall_banner', '_banner');
         if (name.endsWith('_wall_hanging_sign')) return name.replace('_wall_hanging_sign', '_hanging_sign');
-        if (name.endsWith('_wall_fan')) return name.replace('_wall_fan', '_fan_coral');
+        if (name.endsWith('_wall_fan')) return name.replace('_wall_fan', '_fan');
 
         return name;
     }

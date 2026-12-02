@@ -1,6 +1,6 @@
 export const RESOURCE_PACK_URL = '/assets/litematic-viewer/pack.zip';
 
-export const RESOURCE_PACK_VERSION = '2026-08-02';
+export const RESOURCE_PACK_VERSION = '2026-12-01';
 
 const VERSION_KEY = 'chocu-resource-pack-version';
 
