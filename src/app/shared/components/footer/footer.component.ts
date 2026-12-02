@@ -19,7 +19,7 @@ import { LEGAL_LINK_LABELS } from '../../../features/legal/legal-consent.compone
                 <a href="https://github.com/Choculaterie" target="_blank" rel="noopener" aria-label="GitHub">
                     <mat-icon svgIcon="mc:logos/github"></mat-icon> GitHub
                 </a>
-                <a href="https://discord.gg/choculaterie" target="_blank" rel="noopener" aria-label="Discord">
+                <a href="https://discord.choculaterie.com" target="_blank" rel="noopener" aria-label="Discord">
                     <mat-icon svgIcon="mc:logos/discord"></mat-icon> Discord
                 </a>
                 <a href="https://status.choculaterie.com/" target="_blank" rel="noopener" [attr.aria-label]="'Status' | t">

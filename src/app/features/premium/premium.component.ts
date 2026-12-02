@@ -214,6 +214,7 @@ export class PremiumComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.checkoutRef?.close();
         this.stopPolling();
         clearTimeout(this.checkoutTimer);
         clearTimeout(this.celebrateTimer);
@@ -457,6 +458,7 @@ export class PremiumComponent implements OnInit, OnDestroy {
 
     private requireLogin(): boolean {
         if (this.isAuthenticated()) return true;
+        this.checkoutRef?.close();
         this.router.navigate(['/auth/login'], { queryParams: { returnUrl: '/premium' } });
         return false;
     }
