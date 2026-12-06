@@ -1,4 +1,4 @@
-export const PRIVACY_UPDATED = '2026-11-16';
+export const PRIVACY_UPDATED = '2026-12-06';
 
 export const PRIVACY_EN = `
 <p class="lead">This Privacy Policy explains what personal information Choculaterie collects, why, how long it is kept, who it is shared with and what your rights are. Choculaterie (choculaterie.com, its APIs and its Minecraft mods) is operated by <strong>Choculat</strong>, an individual based in Québec, Canada. We follow Québec's Act respecting the protection of personal information in the private sector (as amended by Law 25) and, where it applies, Canada's PIPEDA.</p>
@@ -38,13 +38,14 @@ export const PRIVACY_EN = `
 <li><strong>Stripe</strong> (payments, United States and other countries): your email and payment details when you pay by card.</li>
 <li><strong>Brevo</strong> (sending emails, France): your email address and the content of the emails we send you.</li>
 <li><strong>Cloudflare</strong> (network and protection, United States and other countries): the traffic between your browser and our servers passes through Cloudflare, which processes your IP address to deliver and protect the site.</li>
+<li><strong>Cloudflare R2</strong> (storage, eastern North America, which may include the United States) stores copies of your Minecraft world saves, which we use as an offsite backup and to send you your downloads directly. It also stores nightly backups of our database, which include your account information, and copies of the files you upload, such as schematics and images. This data is encrypted at rest. Only we can access it, apart from the download links we create for your own account.</li>
 <li><strong>Discord</strong> (United States): your Discord ID and Premium status, only if you link your Discord account.</li>
 <li><strong>Mojang / Microsoft</strong> (United States): your Minecraft account is verified with Mojang's services when you link it.</li>
 </ul>
 <p>Monero payments are recorded on the Monero network, which is designed to keep payments private; we do not publish who paid. We may also disclose information when the law requires it, to protect people's safety or our rights, or to a person who takes over the Service, who must then respect this policy.</p>
 
 <h2>6. Where your information is stored</h2>
-<p>Our servers are located in Québec, Canada. Some of the providers listed above process information outside Québec and Canada. Before using them, we checked that they protect personal information adequately (contracts and security measures). Their processing is limited to the purposes above.</p>
+<p>Our servers are located in Québec, Canada. Some of the providers listed above process information outside Québec and Canada. Before using them, we checked that they protect personal information adequately (contracts and security measures). Their processing is limited to the purposes above. Copies of world saves, backups of our database and copies of uploaded files are also stored with Cloudflare R2 in eastern North America.</p>
 
 <h2>7. How long we keep it</h2>
 <ul>
@@ -53,7 +54,8 @@ export const PRIVACY_EN = `
 <li>Payment and accounting records: 6 years, as required by Canadian and Québec tax law.</li>
 <li>IP addresses and browser details in logs: 90 days (section 3).</li>
 <li>Support messages and reports: as long as needed to handle them, and deleted with your account.</li>
-<li>Copies in backups disappear as the backups are replaced.</li>
+<li>World saves and other content you delete, or that get replaced, are removed from the Service right away and from our offsite backup 30 days later.</li>
+<li>Database backups are kept for 31 days.</li>
 </ul>
 
 <h2>8. Your rights</h2>
@@ -120,13 +122,14 @@ export const PRIVACY_FR = `
 <li><strong>Stripe</strong> (paiements, États-Unis et autres pays) : votre courriel et vos renseignements de paiement quand vous payez par carte.</li>
 <li><strong>Brevo</strong> (envoi de courriels, France) : votre adresse courriel et le contenu des courriels que nous vous envoyons.</li>
 <li><strong>Cloudflare</strong> (réseau et protection, États-Unis et autres pays) : le trafic entre votre navigateur et nos serveurs passe par Cloudflare, qui traite votre adresse IP pour livrer et protéger le site.</li>
+<li><strong>Cloudflare R2</strong> (stockage, est de l'Amérique du Nord, ce qui peut inclure les États-Unis) conserve des copies de vos sauvegardes de mondes Minecraft, qui nous servent de sauvegarde hors site et à vous envoyer vos téléchargements directement. Il conserve aussi des sauvegardes quotidiennes de notre base de données, qui contiennent les renseignements de votre compte, ainsi que des copies des fichiers que vous téléversez, comme les schématiques et les images. Ces données sont chiffrées au repos. Nous seuls y avons accès, sauf par les liens de téléchargement que nous créons pour votre propre compte.</li>
 <li><strong>Discord</strong> (États-Unis) : votre identifiant Discord et votre statut Premium, seulement si vous liez votre compte Discord.</li>
 <li><strong>Mojang / Microsoft</strong> (États-Unis) : votre compte Minecraft est vérifié auprès des services de Mojang quand vous le liez.</li>
 </ul>
 <p>Les paiements en Monero sont inscrits sur le réseau Monero, conçu pour garder les paiements confidentiels; nous ne publions pas qui a payé. Nous pouvons aussi communiquer des renseignements lorsque la loi l'exige, pour protéger la sécurité des personnes ou nos droits, ou à une personne qui reprendrait le Service, qui devra alors respecter cette politique.</p>
 
 <h2>6. Où vos renseignements sont conservés</h2>
-<p>Nos serveurs sont situés au Québec, Canada. Certains fournisseurs nommés plus haut traitent des renseignements à l'extérieur du Québec et du Canada. Avant de les utiliser, nous avons vérifié qu'ils protègent adéquatement les renseignements personnels (contrats et mesures de sécurité). Leur traitement se limite aux fins décrites plus haut.</p>
+<p>Nos serveurs sont situés au Québec, Canada. Certains fournisseurs nommés plus haut traitent des renseignements à l'extérieur du Québec et du Canada. Avant de les utiliser, nous avons vérifié qu'ils protègent adéquatement les renseignements personnels (contrats et mesures de sécurité). Leur traitement se limite aux fins décrites plus haut. Des copies des sauvegardes de mondes, des sauvegardes de notre base de données et des copies des fichiers téléversés sont aussi conservées chez Cloudflare R2, dans l'est de l'Amérique du Nord.</p>
 
 <h2>7. Combien de temps nous les conservons</h2>
 <ul>
@@ -135,7 +138,8 @@ export const PRIVACY_FR = `
 <li>Registres de paiement et de comptabilité : 6 ans, comme l'exigent les lois fiscales du Canada et du Québec.</li>
 <li>Adresses IP et renseignements sur le navigateur dans les journaux : 90 jours (section 3).</li>
 <li>Messages de soutien et signalements : le temps nécessaire pour les traiter, et supprimés avec votre compte.</li>
-<li>Les copies dans les sauvegardes disparaissent à mesure que les sauvegardes sont remplacées.</li>
+<li>Les sauvegardes de mondes et autres contenus que vous supprimez, ou qui sont remplacés, sont retirés du Service immédiatement et de notre sauvegarde hors site 30 jours plus tard.</li>
+<li>Les sauvegardes de la base de données sont conservées 31 jours.</li>
 </ul>
 
 <h2>8. Vos droits</h2>

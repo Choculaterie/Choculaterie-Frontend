@@ -1,4 +1,4 @@
-export const TERMS_UPDATED = '2026-11-16';
+export const TERMS_UPDATED = '2026-12-06';
 
 export const TERMS_EN = `
 <p class="lead">These Terms of Service (the "Terms") are a contract between you and <strong>Choculat</strong>, an individual based in Québec, Canada, who operates Choculaterie ("Choculaterie", "we", "us"). They apply to choculaterie.com, its subdomains, its APIs and the Choculaterie Minecraft mods (together, the "Service"). By creating an account, buying Premium or otherwise using the Service, you agree to these Terms and to the <a href="/privacy">Privacy Policy</a>. If you do not agree, do not use the Service.</p>
@@ -64,7 +64,7 @@ export const TERMS_EN = `
 <p>When Premium ends, your account returns to the free plan and its limits. Your worlds are not deleted because Premium ended, but uploads beyond the free storage limit and older versions beyond the free plan's history may be locked until you have Premium again. Tell us if you want your data exported or deleted.</p>
 
 <h2>6. Save Manager and backups</h2>
-<p>Save Manager stores copies of your Minecraft worlds to help you keep and move them. We take reasonable care of your data, but no storage is perfect: <strong>keep your own copy of anything important</strong>. We are not responsible for loss of data caused by events outside our reasonable control, or by your own actions such as deleting a world or a version.</p>
+<p>Save Manager stores copies of your Minecraft worlds to help you keep and move them. We take reasonable care of your data, but no storage is perfect, so <strong>keep your own copy of anything important</strong>. We also keep an offsite copy of your worlds stored with cloud sync, which lets us recover them for 30 days after a deletion. We are not responsible for loss of data caused by events outside our reasonable control, or by your own actions such as deleting a world or a version.</p>
 
 <h2>7. Mods, third-party services and Minecraft</h2>
 <p>The Choculaterie mods and the Service may use or link to third-party services (for example Stripe, Discord, Microsoft and Modrinth). Their own terms apply to them. Choculaterie is not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Using our mods also requires following Minecraft's own terms.</p>
@@ -155,7 +155,7 @@ export const TERMS_FR = `
 <p>Quand Premium prend fin, votre compte revient au forfait gratuit et à ses limites. Vos mondes ne sont pas supprimés parce que Premium a pris fin, mais ce qui dépasse la limite de stockage gratuite et les anciennes versions au-delà de l'historique gratuit peuvent être verrouillés jusqu'à ce que vous ayez de nouveau Premium. Écrivez-nous si vous voulez que vos données soient exportées ou supprimées.</p>
 
 <h2>6. Save Manager et sauvegardes</h2>
-<p>Save Manager conserve des copies de vos mondes Minecraft pour vous aider à les garder et à les déplacer. Nous prenons un soin raisonnable de vos données, mais aucun stockage n'est parfait : <strong>gardez votre propre copie de tout ce qui est important</strong>. Nous ne sommes pas responsables d'une perte de données causée par un événement hors de notre contrôle raisonnable ou par vos propres actions, comme la suppression d'un monde ou d'une version.</p>
+<p>Save Manager conserve des copies de vos mondes Minecraft pour vous aider à les garder et à les déplacer. Nous prenons un soin raisonnable de vos données, mais aucun stockage n'est parfait, alors <strong>gardez votre propre copie de tout ce qui est important</strong>. Nous gardons aussi une copie hors site de vos mondes conservés avec la synchronisation infonuagique, ce qui nous permet de les récupérer pendant 30 jours après une suppression. Nous ne sommes pas responsables d'une perte de données causée par un événement hors de notre contrôle raisonnable ou par vos propres actions, comme la suppression d'un monde ou d'une version.</p>
 
 <h2>7. Mods, services tiers et Minecraft</h2>
 <p>Les mods de Choculaterie et le Service peuvent utiliser des services tiers ou y mener (par exemple Stripe, Discord, Microsoft et Modrinth). Leurs propres conditions s'appliquent. Choculaterie n'est pas affilié à Mojang Studios ni à Microsoft. Minecraft est une marque de commerce de Mojang Synergies AB. L'utilisation de nos mods exige aussi le respect des conditions de Minecraft.</p>
