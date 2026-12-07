@@ -880,11 +880,11 @@ export class TranslationsComponent implements OnInit {
     }
 
     websiteTotal(): number {
-        return (this.currentLocale()?.total ?? 0) + this.contentTotal();
+        return this.currentLocale()?.total ?? 0;
     }
 
     websiteDone(): number {
-        return (this.currentLocale()?.translated ?? 0) + this.contentDone();
+        return this.currentLocale()?.translated ?? 0;
     }
 
     websitePct(): number {
