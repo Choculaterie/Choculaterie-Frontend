@@ -888,7 +888,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
         const val = this.resetForm.getRawValue();
         this.passwordResetApi.postApiPasswordResetConfirm({ email, code: val.code, newPassword: val.newPassword }).subscribe({
             next: () => { this.resetLoading.set(false); this.clearResetSpamHint(); this.resetStep.set('request'); this.resetForm.reset(); this.toast.success(PROFILE.passwordChangedSuccess); },
-            error: (err) => { this.resetLoading.set(false); this.toast.error(err.error?.detail ?? PROFILE.failedToResetPassword); },
+            error: (err) => { this.resetLoading.set(false); this.toast.error(err.error?.message ?? err.error?.detail ?? PROFILE.failedToResetPassword); },
         });
     }
 

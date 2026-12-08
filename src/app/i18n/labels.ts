@@ -388,3 +388,15 @@ export const BADGES_ROLES = {
     premium: 'Premium',
     founder: 'Founder',
 };
+
+export const SERVER_MESSAGES = {
+    resetCodeSent: 'If an account with that email exists, a verification code has been sent.',
+    invalidOrExpiredCode: 'Invalid or expired verification code.',
+    invalidRequest: 'Invalid request.',
+    passwordReset: 'Password has been reset.',
+    passwordTooShort: 'Password must be at least 8 characters long.',
+    passwordNeedsUppercase: 'Password must contain at least one uppercase letter.',
+    passwordNeedsLowercase: 'Password must contain at least one lowercase letter.',
+    passwordNeedsDigit: 'Password must contain at least one digit.',
+    passwordNeedsSpecial: 'Password must contain at least one special character.',
+};

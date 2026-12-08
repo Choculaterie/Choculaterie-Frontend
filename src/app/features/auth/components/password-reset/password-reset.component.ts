@@ -80,7 +80,7 @@ export class PasswordResetComponent implements OnDestroy {
             },
             error: (err) => {
                 this.loading.set(false);
-                this.toast.error(err.error?.detail ?? AUTH.failedToResetPassword);
+                this.toast.error(err.error?.message ?? err.error?.detail ?? AUTH.failedToResetPassword);
             },
         });
     }
