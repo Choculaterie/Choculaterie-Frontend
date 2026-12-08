@@ -56,6 +56,10 @@ export class NavbarComponent implements OnInit {
         this.translations.load(code);
     }
 
+    helpTranslate(): void {
+        this.router.navigate(['/translations'], { queryParams: { highlight: 'apply' } });
+    }
+
     private translations = inject(TranslationStore);
     readonly session = inject(SessionService);
     readonly theme = inject(ThemeService);

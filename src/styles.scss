@@ -831,6 +831,10 @@ html:not([data-theme]) {
     }
 }
 
+.attention-flash.flash-once::after {
+    animation-iteration-count: 1;
+}
+
 .attention-flash {
     position: relative;
 

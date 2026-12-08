@@ -670,10 +670,26 @@ export class TranslationsComponent implements OnInit {
         this.loadPlaceholderMeta();
         this.loadLocales();
 
+        if (this.route.snapshot.queryParamMap.get('highlight') === 'apply') {
+            this.router.navigate([], { queryParams: { highlight: null }, queryParamsHandling: 'merge', replaceUrl: true });
+            this.flashNotice();
+        }
+
         this.route.paramMap.subscribe(() => {
             if (this.router.url.split('?')[0] === this.urlFor().join('/').replace('//', '/')) return;
             this.restoreFromUrl();
         });
+    }
+
+    private flashNotice(tries = 0): void {
+        const el = document.querySelector('.tr-notice');
+        if (!el) {
+            if (tries < 30) setTimeout(() => this.flashNotice(tries + 1), 100);
+            return;
+        }
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('attention-flash', 'flash-once');
+        setTimeout(() => el.classList.remove('attention-flash', 'flash-once'), 1500);
     }
 
     private restoreFromUrl(): void {

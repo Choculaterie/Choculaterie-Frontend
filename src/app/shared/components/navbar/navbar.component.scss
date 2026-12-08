@@ -204,3 +204,7 @@
         margin-right: var(--mat-menu-item-spacing, 12px);
     }
 }
+
+::ng-deep .lang-menu .help-translate {
+    color: var(--mat-sys-primary);
+}
