@@ -7,10 +7,10 @@
         <p>{{ 'Support the project and unlock extra perks.' | t }}</p>
     </header>
 
-    @if (foundersLeft() > 0) {
-    <div class="founder-banner settle-in">
-        <img src="/founder.png" alt="" aria-hidden="true" class="founder-icon" draggable="false" />
-        <span>{{ 'First 100 supporters get the Founder badge' | t }}</span>
+    @if (supportersLeft() > 0) {
+    <div class="supporter-banner settle-in">
+        <img src="/supporter.png" alt="" aria-hidden="true" class="supporter-icon" draggable="false" />
+        <span>{{ 'First 100 supporters get the Supporter badge' | t }}</span>
     </div>
     }
 

@@ -197,7 +197,7 @@ export class InboxDialogComponent {
             this.router.navigate(['/premium'], { queryParams: { highlight: premiumTargets[n.type] } });
             return;
         }
-        if (n.type === 'founder_badge') {
+        if (n.type === 'supporter_badge' || n.type === 'founder_badge') {
             this.dialogRef.close();
             const me = this.session.user()?.username;
             this.router.navigate(me ? ['/users', me] : ['/profile']);

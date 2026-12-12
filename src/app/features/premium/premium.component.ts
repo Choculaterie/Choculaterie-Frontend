@@ -72,9 +72,9 @@ export class PremiumComponent implements OnInit, OnDestroy {
         if (!this.isAuthenticated()) return true;
         return o.trialState === 'Available' || o.trialState === 'NeedsMinecraftLink';
     });
-    readonly foundersLeft = computed(() => {
+    readonly supportersLeft = computed(() => {
         const o = this.offers();
-        return o ? Math.max(0, o.founderSlots - o.foundersTaken) : 0;
+        return o ? Math.max(0, o.supporterSlots - o.supportersTaken) : 0;
     });
 
     readonly plans = signal<MoneroPlan[]>([]);

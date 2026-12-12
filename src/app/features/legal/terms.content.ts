@@ -58,8 +58,8 @@ export const TERMS_EN = `
 <li>A gift link works like a voucher: keep it safe. Whoever claims it first gets the Premium. We cannot recover a link shared with the wrong person.</li>
 <li>If a gift purchase is refunded before the link is claimed, the link stops working. If it is refunded after, the gifted time may be removed.</li>
 </ul>
-<h3>Referral rewards, Founder badge and other perks</h3>
-<p>When someone buys Premium for the first time with your referral code, you receive 1 free month of Premium, up to 12 free months per 12 months. The first 100 paying supporters receive the cosmetic Founder badge. These perks have no cash value, cannot be exchanged or transferred, and can be removed if they were obtained by abuse or if the payment that earned them is refunded.</p>
+<h3>Referral rewards, Supporter badge and other perks</h3>
+<p>When someone buys Premium for the first time with your referral code, you receive 1 free month of Premium, up to 12 free months per 12 months. The first 100 paying supporters receive the cosmetic Supporter badge. These perks have no cash value, cannot be exchanged or transferred, and can be removed if they were obtained by abuse or if the payment that earned them is refunded.</p>
 <h3>When Premium ends</h3>
 <p>When Premium ends, your account returns to the free plan and its limits. Your worlds are not deleted because Premium ended, but uploads beyond the free storage limit and older versions beyond the free plan's history may be locked until you have Premium again. Tell us if you want your data exported or deleted.</p>
 

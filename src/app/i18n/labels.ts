@@ -386,7 +386,7 @@ export const BADGES_ROLES = {
     artist: 'Artist',
     user: 'User',
     premium: 'Premium',
-    founder: 'Founder',
+    supporter: 'Supporter',
 };
 
 export const SERVER_MESSAGES = {

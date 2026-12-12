@@ -344,7 +344,7 @@
     }
 
 }
-.founder-pill {
+.supporter-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -356,7 +356,7 @@
     text-decoration: none;
     background: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
 
-    .founder-pill-icon {
+    .supporter-pill-icon {
         --icon-size: 1.5em;
         flex: none;
         width: var(--icon-size);

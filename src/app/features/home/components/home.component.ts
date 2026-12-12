@@ -38,7 +38,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private realtime = inject(RealtimeService);
     private session = inject(SessionService);
     private billing = inject(BillingService);
-    readonly foundersLeft = signal(0);
+    readonly supportersLeft = signal(0);
     private router = inject(Router);
     private injector = inject(Injector);
     private gridResizeObserver?: ResizeObserver;
@@ -69,7 +69,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.billing.getOffers().subscribe({
-            next: (o) => this.foundersLeft.set(Math.max(0, o.founderSlots - o.foundersTaken)),
+            next: (o) => this.supportersLeft.set(Math.max(0, o.supporterSlots - o.supportersTaken)),
             error: () => void 0,
         });
         this.schematicsApi.getApiSchematics({ page: 1, pageSize: 8, sort: 'date', direction: 'desc' }).subscribe({

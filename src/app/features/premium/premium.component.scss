@@ -157,7 +157,7 @@
     margin: 1.5rem auto 0;
 }
 
-.founder-banner {
+.supporter-banner {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -169,7 +169,7 @@
     background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
     text-align: center;
 
-    .founder-icon {
+    .supporter-icon {
         --icon-size: 1.5em;
         flex: none;
         width: var(--icon-size);

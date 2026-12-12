@@ -89,8 +89,8 @@ export interface PremiumOffers {
     plans: { months: number; amountCents: number; listAmountCents: number }[];
     trialDays: number;
     trialState: TrialState | null;
-    founderSlots: number;
-    foundersTaken: number;
+    supporterSlots: number;
+    supportersTaken: number;
 }
 
 export interface GiftLink {
