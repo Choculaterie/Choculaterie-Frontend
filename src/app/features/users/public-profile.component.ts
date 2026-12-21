@@ -15,6 +15,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { environment } from '../../environments/environment';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -86,6 +88,7 @@ const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
         MatProgressBarModule,
         MatChipsModule,
         MatDividerModule,
+        MatSlideToggleModule,
         MatTabsModule,
         MatTableModule,
         MatTooltipModule,
@@ -245,6 +248,27 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
     }
 
     readonly isOwnProfile = signal(false);
+    readonly profileUsername = signal('');
+    readonly statsPublic = signal(false);
+    readonly statsSaving = signal(false);
+    private readonly statsUrl = environment.apiProjectBasePath + '/api/Statistics/visibility';
+
+    private loadStatsVisibility(username: string): void {
+        this.statsPublic.set(false);
+        const url = this.isOwnProfile() ? this.statsUrl : `${this.statsUrl}/${encodeURIComponent(username)}`;
+        this.http.get<{ public: boolean }>(url).subscribe({
+            next: res => { if (this.profileUsername() === username) this.statsPublic.set(res.public); },
+            error: () => {},
+        });
+    }
+
+    setStatsPublic(value: boolean): void {
+        this.statsSaving.set(true);
+        this.http.put<{ public: boolean }>(this.statsUrl, { public: value }).subscribe({
+            next: res => { this.statsPublic.set(res.public); this.statsSaving.set(false); },
+            error: () => { this.statsPublic.set(!value); this.statsSaving.set(false); this.toast.error('Could not update your statistics visibility.'); },
+        });
+    }
     readonly zoomedImage = signal<string | null>(null);
     readonly zoomedIsAvatar = signal(false);
     readonly zoomedPixelated = signal(false);
@@ -519,6 +543,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
                 this.loadPublicProfile(username);
             }
             this.loadSchematics(username);
+            this.profileUsername.set(username);
+            this.loadStatsVisibility(username);
         });
     }
 

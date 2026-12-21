@@ -2,7 +2,11 @@
     <button mat-icon-button (click)="back.emit()" [attr.aria-label]="'Back to worlds' | t" [matTooltip]="'Back to worlds' | t">
         <mat-icon svgIcon="mc:arrows/arrow_left"></mat-icon>
     </button>
+    @if (iconUrl(); as src) {
+    <img class="world-icon" [src]="src" alt="" />
+    } @else {
     <mat-icon [svgIcon]="place().solo ? 'mc:shapes/cube' : 'mc:misc/globe'"></mat-icon>
+    }
     <h3>{{ place().name }}</h3>
 </div>
 <mat-tab-group dynamicHeight disablePagination [selectedIndex]="tab()" (selectedTabChange)="selectTab($event.index)">

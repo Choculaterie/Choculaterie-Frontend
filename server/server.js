@@ -185,6 +185,16 @@ const ROUTE_TITLES = {
     'not-found': 'Not found',
 };
 
+function compareVersions(a, b) {
+    const pa = a.split(/[.-]/).map(n => parseInt(n, 10) || 0);
+    const pb = b.split(/[.-]/).map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+        if (d) return d;
+    }
+    return 0;
+}
+
 async function resolveMeta(urlPath, isCrawler) {
 
     const schematicMatch = urlPath.match(/^\/schematics\/([0-9a-f-]{36})\/?$/i);
@@ -215,6 +225,30 @@ async function resolveMeta(urlPath, isCrawler) {
                 ? (fp.startsWith('http') ? fp : `${PUBLIC_API_URL}/images/users/${fp}`)
                 : null;
             return { title, metaBlock: buildMeta(title, description, image, 'profile') };
+        }
+    }
+
+    const modMatch = urlPath.match(/^\/mods\/([^/?#]+)\/?$/);
+    if (modMatch) {
+        let name;
+        try { name = decodeURIComponent(modMatch[1]); } catch { name = modMatch[1]; }
+        const all = await apiGet('/api/Mods');
+        const versions = Array.isArray(all) ? all.filter(m => m.title === name) : [];
+        if (versions.length) {
+            const latest = versions[0];
+            const img = versions.find(v => v.imagePath)?.imagePath;
+            const image = img ? `${PUBLIC_API_URL}/files/mods/${img.split('/').map(encodeURIComponent).join('/')}` : null;
+            const gameVersions = [...new Set(versions.flatMap(v => (v.gameVersion ?? '').split(',').map(s => s.trim()).filter(Boolean)))]
+                .sort(compareVersions);
+            const range = gameVersions.length > 1 ? `${gameVersions[0]} – ${gameVersions[gameVersions.length - 1]}` : gameVersions[0];
+            const downloads = versions.reduce((sum, v) => sum + Number(v.downloadCount || 0), 0);
+            const parts = [
+                `${latest.platform ?? 'Fabric'} mod for Minecraft ${range}`,
+                `latest ${latest.modVersion}`,
+                `${downloads.toLocaleString('en-US')} download${downloads === 1 ? '' : 's'}`,
+            ];
+            const title = `${name} · ${SITE_NAME}`;
+            return { title, metaBlock: buildMeta(title, `${parts.join(' · ')}.`, image, 'website') };
         }
     }
 

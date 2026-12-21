@@ -8,5 +8,6 @@ strong { font: var(--mat-sys-title-large); color: var(--mat-sys-primary); }
 table { width: 100%; table-layout: fixed; }
 td { overflow-wrap: anywhere; }
 .world { display: inline-flex; align-items: center; gap: .5rem; }
+.world-icon { width: 32px; height: 32px; border-radius: 4px; image-rendering: pixelated; flex: none; }
 .mat-column-time, .mat-column-sessions, .mat-column-last { font-variant-numeric: tabular-nums; }
 .mat-column-open { width: 56px; text-align: right; }

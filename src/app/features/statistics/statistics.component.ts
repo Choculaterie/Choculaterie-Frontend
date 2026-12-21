@@ -1,6 +1,6 @@
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DatePipe, Location } from '@angular/common';
 import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
 import { scrollBackTo, scrollIntoViewSoon } from '../../shared/utils/scroll';
@@ -16,6 +16,8 @@ import { TPipe } from '../../core/i18n/t.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Place, StatisticsWorldComponent, playTime } from './statistics-world.component';
 
+type Snapshot = { device: string; retired?: string[]; places: Record<string, Place> };
+
 
 @Component({
     selector: 'app-statistics',
@@ -23,7 +25,9 @@ import { Place, StatisticsWorldComponent, playTime } from './statistics-world.co
     templateUrl: './statistics.component.html',
     styleUrl: './statistics.component.scss',
 })
-export class StatisticsComponent {
+export class StatisticsComponent implements OnInit {
+    readonly username = input<string | null>(null);
+    readonly iconUrl = (hash: string) => `${environment.apiProjectBasePath}/api/Statistics/icons/${hash}`;
     private http = inject(HttpClient);
     private location = inject(Location);
     private url = environment.apiProjectBasePath + '/api/Statistics';
@@ -68,6 +72,9 @@ export class StatisticsComponent {
 
     constructor() {
         this.restoreView();
+    }
+
+    ngOnInit() {
         this.load();
     }
 
@@ -75,34 +82,46 @@ export class StatisticsComponent {
         this.failed.set(false);
         this.loading.set(true);
         const error = () => { this.failed.set(true); this.loading.set(false); };
+        const owner = this.username();
+        if (owner) {
+            this.http.get<{ snapshots: Snapshot[] }>(`${this.url}/public/${encodeURIComponent(owner)}`).subscribe({
+                error,
+                next: ({ snapshots }) => {
+                    try { this.merge(snapshots); } catch { error(); }
+                },
+            });
+            return;
+        }
         this.http.get<{ devices: { device: string }[] }>(this.url).subscribe({
             error,
             next: ({ devices }) => {
                 if (!devices.length) { this.loading.set(false); return; }
-                forkJoin(devices.map(d => this.http.get<{ device: string; retired?: string[]; places: Record<string, Place> }>(this.url + '/' + d.device)))
+                forkJoin(devices.map(d => this.http.get<Snapshot>(this.url + '/' + d.device)))
                     .subscribe({ error, next: snapshots => {
-                        try {
-                            const places = new Map<string, Place>();
-                            const retired = new Set(snapshots.flatMap(s => s.retired ?? []));
-                            snapshots.filter(s => !retired.has(s.device)).forEach(snapshot => {
-                                for (const [id, p] of Object.entries(snapshot.places)) {
-                                    const old = places.get(id);
-                                    if (!old) { places.set(id, { ...p, id }); continue; }
-                                    const [latest, earlier] = old.last >= p.last ? [old, p] : [p, old];
-                                    for (const group of ['dimensions', 'modes'] as const)
-                                        for (const [k, v] of Object.entries(earlier[group]))
-                                            latest[group][k] = (latest[group][k] ?? 0) + v;
-                                    places.set(id, { ...latest, id, time: old.time + p.time, sessions: old.sessions + p.sessions,
-                                        first: Math.min(old.first, p.first), longest: Math.max(old.longest, p.longest),
-                                        stats: { ...earlier.stats, ...latest.stats } });
-                                }
-                            });
-                            this.places.set([...places.values()].sort((a, b) => playTime(b) - playTime(a)));
-                            this.loading.set(false);
-                        } catch { error(); }
+                        try { this.merge(snapshots); } catch { error(); }
                     } });
             },
         });
+    }
+
+    private merge(snapshots: Snapshot[]) {
+        const places = new Map<string, Place>();
+        const retired = new Set(snapshots.flatMap(s => s.retired ?? []));
+        snapshots.filter(s => !retired.has(s.device)).forEach(snapshot => {
+            for (const [id, p] of Object.entries(snapshot.places)) {
+                const old = places.get(id);
+                if (!old) { places.set(id, { ...p, id }); continue; }
+                const [latest, earlier] = old.last >= p.last ? [old, p] : [p, old];
+                for (const group of ['dimensions', 'modes'] as const)
+                    for (const [k, v] of Object.entries(earlier[group]))
+                        latest[group][k] = (latest[group][k] ?? 0) + v;
+                places.set(id, { ...latest, id, time: old.time + p.time, sessions: old.sessions + p.sessions,
+                    first: Math.min(old.first, p.first), longest: Math.max(old.longest, p.longest),
+                    stats: { ...earlier.stats, ...latest.stats }, icon: latest.icon ?? earlier.icon });
+            }
+        });
+        this.places.set([...places.values()].sort((a, b) => playTime(b) - playTime(a)));
+        this.loading.set(false);
     }
 
     readonly playTime = playTime;

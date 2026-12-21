@@ -24,6 +24,7 @@ export interface Place {
     id: string;
     name: string;
     solo: boolean;
+    icon?: string;
     time: number;
     first: number;
     last: number;
@@ -58,6 +59,7 @@ export class StatisticsWorldComponent {
     private http = inject(HttpClient);
     private location = inject(Location);
     readonly place = input.required<Place>();
+    readonly iconUrl = input<string | null>(null);
     readonly back = output<void>();
     readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
     readonly itemColumns = ITEM_COLUMNS;
