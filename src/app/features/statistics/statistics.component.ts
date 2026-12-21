@@ -1,6 +1,8 @@
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { openImageZoom } from '../../shared/components/image-zoom-dialog/image-zoom-dialog.component';
 import { DatePipe, Location } from '@angular/common';
 import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
 import { scrollBackTo, scrollIntoViewSoon } from '../../shared/utils/scroll';
@@ -18,6 +20,12 @@ import { Place, StatisticsWorldComponent, playTime } from './statistics-world.co
 
 type Snapshot = { device: string; retired?: string[]; places: Record<string, Place> };
 
+function combine(a: Record<string, number> | undefined, b: Record<string, number> | undefined, merge: (x: number, y: number) => number) {
+    const out: Record<string, number> = { ...(a ?? {}) };
+    for (const [k, v] of Object.entries(b ?? {})) out[k] = k in out ? merge(out[k], v) : v;
+    return out;
+}
+
 
 @Component({
     selector: 'app-statistics',
@@ -27,6 +35,11 @@ type Snapshot = { device: string; retired?: string[]; places: Record<string, Pla
 })
 export class StatisticsComponent implements OnInit {
     readonly username = input<string | null>(null);
+    private dialog = inject(MatDialog);
+
+    zoom(src: string) {
+        openImageZoom(this.dialog, { src, square: true });
+    }
     readonly iconUrl = (hash: string) => `${environment.apiProjectBasePath}/api/Statistics/icons/${hash}`;
     private http = inject(HttpClient);
     private location = inject(Location);
@@ -117,7 +130,10 @@ export class StatisticsComponent implements OnInit {
                         latest[group][k] = (latest[group][k] ?? 0) + v;
                 places.set(id, { ...latest, id, time: old.time + p.time, sessions: old.sessions + p.sessions,
                     first: Math.min(old.first, p.first), longest: Math.max(old.longest, p.longest),
-                    stats: { ...earlier.stats, ...latest.stats }, icon: latest.icon ?? earlier.icon });
+                    stats: { ...earlier.stats, ...latest.stats }, icon: latest.icon ?? earlier.icon,
+                    counts: combine(old.counts, p.counts, (a, b) => a + b), highs: combine(old.highs, p.highs, Math.max),
+                    lows: combine(old.lows, p.lows, Math.min), met: [...new Set([...(old.met ?? []), ...(p.met ?? [])])],
+                    life: latest.life });
             }
         });
         this.places.set([...places.values()].sort((a, b) => playTime(b) - playTime(a)));

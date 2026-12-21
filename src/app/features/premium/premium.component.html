@@ -107,7 +107,7 @@
             @if (!isAuthenticated()) {
             <button mat-flat-button color="primary" class="trial-action" (click)="startTrial()">{{ 'Sign in' | t }}</button>
             } @else if (o.trialState === 'NeedsMinecraftLink') {
-            <a mat-flat-button color="primary" class="trial-action" [routerLink]="ownProfilePath()" [queryParams]="{ tab: 4, section: 'minecraft' }">{{ 'Link Minecraft account' | t }}</a>
+            <a mat-flat-button color="primary" class="trial-action" [routerLink]="ownProfilePath()" [queryParams]="{ tab: 3, section: 'minecraft' }">{{ 'Link Minecraft account' | t }}</a>
             } @else {
             <button mat-flat-button color="primary" class="trial-action" [disabled]="startingTrial()" (click)="startTrial()">
                 @if (startingTrial()) {<img src="loading.gif" alt="" aria-hidden="true" class="btn-loader" />}

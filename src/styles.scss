@@ -872,3 +872,9 @@ mat-tab-group[appTabLinks] {
   align-items: center;
   gap: .45rem;
 }
+
+.image-zoom-dialog .mat-mdc-dialog-container .mdc-dialog__surface {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}

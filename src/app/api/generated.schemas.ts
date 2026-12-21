@@ -739,6 +739,7 @@ export interface PublicProfileResponse {
   socialLinks: SocialLinkResponse[];
   likedSchematics: SchematicListItemResponse[];
   likedUsers: PublicUserListItemResponse[];
+  starredVisible: boolean;
 }
 
 export interface RefreshTokenRequest {

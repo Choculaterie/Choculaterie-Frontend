@@ -216,8 +216,20 @@
             </div>
         </mat-tab>
 
-        <mat-tab [label]="'Starred Schematics' | t">
+        @if (isOwnProfile() || starredVisible()) {
+        <mat-tab [label]="'Starred' | t">
             <div class="tab-content">
+                <div class="starred-head">
+                    <mat-form-field appearance="outline" class="starred-select" subscriptSizing="dynamic">
+                        <mat-label>{{ 'Show' | t }}</mat-label>
+                        <mat-select [value]="starredView()" (selectionChange)="setStarredView($event.value)"
+                            panelClass="game-versions-panel" [panelWidth]="null">
+                            <mat-option value="schematics">{{ 'Schematics' | t }}</mat-option>
+                            <mat-option value="users">{{ 'Users' | t }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                @if (starredView() === 'schematics') {
                 @if (likedSchematics().length === 0) {
                 <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No starred schematics' | t"
                     [subtitle]="(isOwnProfile() ? 'Star schematics to save them here.' : '') | t" />
@@ -228,11 +240,7 @@
                     }
                 </div>
                 }
-            </div>
-        </mat-tab>
-
-        <mat-tab [label]="'Starred Users' | t">
-            <div class="tab-content">
+                } @else {
                 @if (likedUsers().length === 0) {
                 <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No starred users' | t"
                     [subtitle]="isOwnProfile() ? 'Star other users to see them here.' : ''" />
@@ -243,8 +251,10 @@
                     }
                 </div>
                 }
+                }
             </div>
         </mat-tab>
+        }
 
         @if (isOwnProfile() || statsPublic()) {
         <mat-tab [label]="'Statistics' | t">
@@ -306,10 +316,25 @@
 
                 <mat-divider class="section-divider" />
 
-                <h3 class="section-heading"><mat-icon svgIcon="mc:ui/eye" matButtonIcon style="color: var(--mat-sys-primary);"></mat-icon> <span>{{ 'Statistics' | t }}</span></h3>
-                <mat-slide-toggle [checked]="statsPublic()" [disabled]="statsSaving()" (change)="setStatsPublic($event.checked)">
-                    {{ 'Show my statistics on my profile' | t }}
-                </mat-slide-toggle>
+                <h3 class="section-heading"><mat-icon svgIcon="mc:ui/eye" matButtonIcon style="color: var(--mat-sys-primary);"></mat-icon> <span>{{ 'Privacy' | t }}</span></h3>
+                <div class="privacy-grid">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>{{ 'Who can see my statistics' | t }}</mat-label>
+                        <mat-select [value]="statsAudience()" [disabled]="privacySaving()" (selectionChange)="setPrivacy('statistics', $event.value)"
+                            panelClass="game-versions-panel" [panelWidth]="null">
+                            @for (o of audiences; track o.value) { <mat-option [value]="o.value">{{ o.label | t }}</mat-option> }
+                        </mat-select>
+                        <mat-icon svgIcon="mc:ui/eye" matPrefix></mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>{{ 'Who can see my starred schematics and users' | t }}</mat-label>
+                        <mat-select [value]="starredAudience()" [disabled]="privacySaving()" (selectionChange)="setPrivacy('starred', $event.value)"
+                            panelClass="game-versions-panel" [panelWidth]="null">
+                            @for (o of audiences; track o.value) { <mat-option [value]="o.value">{{ o.label | t }}</mat-option> }
+                        </mat-select>
+                        <mat-icon svgIcon="mc:ui/start" matPrefix></mat-icon>
+                    </mat-form-field>
+                </div>
                 <mat-divider class="section-divider" />
 
                 <h3 class="section-heading"><mat-icon svgIcon="mc:communication/share" matButtonIcon style="color: var(--mat-sys-primary);"></mat-icon> <span>{{ 'Social Links' | t }}</span></h3>
@@ -379,6 +404,133 @@
                             }
                         </button>
                     </div>
+
+                    <mat-divider class="section-divider" />
+
+                    <h3 id="minecraft-section" class="section-heading"
+                        [class.attention-flash]="highlightSection() === 'minecraft'">
+                        <ng-icon name="matfMinecraftColored" size="20" /> <span>{{ 'Minecraft' | t }}</span>
+                    </h3>
+                    @if (op.isMinecraftLinked) {
+                    <div class="link-status linked">
+                        <mat-icon svgIcon="mc:ui/check"></mat-icon>
+                        <span>{{ 'Linked to' | t }} <strong>{{ op.minecraftUsername }}</strong></span>
+                        <span class="spacer"></span>
+                        <button mat-stroked-button color="warn" (click)="unlinkMc()" [disabled]="mcLoading()">
+                            @if (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                               >{{ 'Unlink' | t }}</span> }
+                        </button>
+                    </div>
+                    } @else {
+                    <div class="link-status"><mat-icon svgIcon="mc:ui/forbidden_circle"></mat-icon> <span>{{ 'Not linked' | t }}</span></div>
+                    @if (mcLinkData(); as mc) {
+                    <div class="link-code-box">
+                        <div class="link-instructions">
+                            <p>{{ mc.instructions ?? ('Enter this code in the Minecraft server:' | t) }}</p>
+                        </div>
+                        <div class="code-row">
+                            <code class="code-value" style="font-family: 'Minecraft'">{{ mc.code }}</code>
+                            <button mat-icon-button (click)="copyText(mc.code)" [matTooltip]="'Copy code' | t">
+                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
+                            </button>
+                        </div>
+                        @if (mc.serverAddress) {
+                        <div class="link-detail">
+                            <mat-icon svgIcon="mc:misc/globe"></mat-icon>
+                            <span>{{ 'Server:' | t }} <strong>{{ mc.serverAddress }}</strong></span>
+                            <button mat-icon-button (click)="copyText(mc.serverAddress)" [matTooltip]="'Copy address' | t">
+                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
+                            </button>
+                        </div>
+                        }
+                        <div class="link-detail"><mat-icon svgIcon="mc:misc/clock"></mat-icon>
+                            @if (mcTimerSeconds() > 0) { <span>{{ 'Expires in' | t }} {{ formatTimer(mcTimerSeconds()) }}</span> }
+                            @else { <span>{{ 'Code expired' | t }}</span> }
+                        </div>
+                        <div class="form-actions">
+                            <button mat-stroked-button (click)="checkMcStatus()" [disabled]="mcLoading()">@if
+                                (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                                   >{{ 'Check status' | t }}</span>
+                                }</button>
+                            <button mat-stroked-button (click)="generateMcCode()"
+                                [disabled]="mcLoading() || mcTimerSeconds() > 0">
+                                <span>{{ 'Regenerate code' | t }}</span> @if (mcTimerSeconds() > 0) { ({{
+                                formatTimer(mcTimerSeconds()) }}) }
+                            </button>
+                        </div>
+                    </div>
+                    } @else {
+                    <div class="form-actions">
+                        <button mat-flat-button (click)="generateMcCode()" [disabled]="mcLoading()">
+                            @if (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                               >{{ 'Generate linking code' | t }}</span> }
+                        </button>
+                    </div>
+                    }
+                    }
+
+                    <mat-divider class="section-divider" />
+
+                    <h3 class="section-heading"><mat-icon svgIcon="mc:logos/discord"></mat-icon> <span>{{ 'Discord' | t }}</span>
+                    </h3>
+                    @if (op.isDiscordLinked) {
+                    <div class="link-status linked">
+                        <mat-icon svgIcon="mc:ui/check"></mat-icon>
+                        <span>{{ 'Linked to' | t }} <strong>{{ op.discordUsername }}</strong></span>
+                        <span class="spacer"></span>
+                        <button mat-stroked-button color="warn" (click)="unlinkDc()" [disabled]="dcLoading()">
+                            @if (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                               >{{ 'Unlink' | t }}</span> }
+                        </button>
+                    </div>
+                    } @else {
+                    <div class="link-status"><mat-icon svgIcon="mc:ui/forbidden_circle"></mat-icon> <span>{{ 'Not linked' | t }}</span></div>
+                    @if (dcLinkData(); as dc) {
+                    <div class="link-code-box">
+                        <div class="link-instructions">
+                            <p>{{ dc.instructions ?? ('Use this code with the Discord bot:' | t) }}</p>
+                        </div>
+                        <div class="code-row">
+                            <code class="code-value" style="font-family: 'Minecraft'">{{ dc.code }}</code>
+                            <button mat-icon-button (click)="copyText(dc.code)" [matTooltip]="'Copy code' | t">
+                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
+                            </button>
+                        </div>
+                        @if (dc.discordUrl) {
+                        <div class="link-detail">
+                            <mat-icon svgIcon="mc:misc/globe"></mat-icon>
+                            <a [href]="dc.discordUrl" target="_blank" rel="noopener" style="font-family: 'Minecraft'">{{
+                                dc.discordUrl }}</a>
+                            <button mat-icon-button (click)="copyText(dc.discordUrl)" [matTooltip]="'Copy URL' | t">
+                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
+                            </button>
+                        </div>
+                        }
+                        <div class="link-detail"><mat-icon svgIcon="mc:misc/clock"></mat-icon>
+                            @if (dcTimerSeconds() > 0) { <span>{{ 'Expires in' | t }} {{ formatTimer(dcTimerSeconds()) }}</span> }
+                            @else { <span>{{ 'Code expired' | t }}</span> }
+                        </div>
+                        <div class="form-actions">
+                            <button mat-stroked-button (click)="checkDcStatus()" [disabled]="dcLoading()">@if
+                                (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                                   >{{ 'Check status' | t }}</span>
+                                }</button>
+                            <button mat-stroked-button (click)="generateDcCode()"
+                                [disabled]="dcLoading() || dcTimerSeconds() > 0">
+                                <span>{{ 'Regenerate code' | t }}</span> @if (dcTimerSeconds() > 0) { ({{
+                                formatTimer(dcTimerSeconds()) }}) }
+                            </button>
+                        </div>
+                    </div>
+                    } @else {
+                    <div class="form-actions">
+                        <button mat-flat-button (click)="generateDcCode()" [disabled]="dcLoading()">
+                            @if (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
+                               >{{ 'Generate linking code' | t }}</span> }
+                        </button>
+                    </div>
+                    }
+                    }
 
                     <mat-divider class="section-divider" />
 
@@ -511,133 +663,6 @@
                             </button>
                         </div>
                     </form>
-                    }
-
-                    <mat-divider class="section-divider" />
-
-                    <h3 id="minecraft-section" class="section-heading"
-                        [class.attention-flash]="highlightSection() === 'minecraft'">
-                        <ng-icon name="matfMinecraftColored" size="20" /> <span>{{ 'Minecraft' | t }}</span>
-                    </h3>
-                    @if (op.isMinecraftLinked) {
-                    <div class="link-status linked">
-                        <mat-icon svgIcon="mc:ui/check"></mat-icon>
-                        <span>{{ 'Linked to' | t }} <strong>{{ op.minecraftUsername }}</strong></span>
-                        <span class="spacer"></span>
-                        <button mat-stroked-button color="warn" (click)="unlinkMc()" [disabled]="mcLoading()">
-                            @if (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                               >{{ 'Unlink' | t }}</span> }
-                        </button>
-                    </div>
-                    } @else {
-                    <div class="link-status"><mat-icon svgIcon="mc:ui/forbidden_circle"></mat-icon> <span>{{ 'Not linked' | t }}</span></div>
-                    @if (mcLinkData(); as mc) {
-                    <div class="link-code-box">
-                        <div class="link-instructions">
-                            <p>{{ mc.instructions ?? ('Enter this code in the Minecraft server:' | t) }}</p>
-                        </div>
-                        <div class="code-row">
-                            <code class="code-value" style="font-family: 'Minecraft'">{{ mc.code }}</code>
-                            <button mat-icon-button (click)="copyText(mc.code)" [matTooltip]="'Copy code' | t">
-                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
-                            </button>
-                        </div>
-                        @if (mc.serverAddress) {
-                        <div class="link-detail">
-                            <mat-icon svgIcon="mc:misc/globe"></mat-icon>
-                            <span>{{ 'Server:' | t }} <strong>{{ mc.serverAddress }}</strong></span>
-                            <button mat-icon-button (click)="copyText(mc.serverAddress)" [matTooltip]="'Copy address' | t">
-                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
-                            </button>
-                        </div>
-                        }
-                        <div class="link-detail"><mat-icon svgIcon="mc:misc/clock"></mat-icon>
-                            @if (mcTimerSeconds() > 0) { <span>{{ 'Expires in' | t }} {{ formatTimer(mcTimerSeconds()) }}</span> }
-                            @else { <span>{{ 'Code expired' | t }}</span> }
-                        </div>
-                        <div class="form-actions">
-                            <button mat-stroked-button (click)="checkMcStatus()" [disabled]="mcLoading()">@if
-                                (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                                   >{{ 'Check status' | t }}</span>
-                                }</button>
-                            <button mat-stroked-button (click)="generateMcCode()"
-                                [disabled]="mcLoading() || mcTimerSeconds() > 0">
-                                <span>{{ 'Regenerate code' | t }}</span> @if (mcTimerSeconds() > 0) { ({{
-                                formatTimer(mcTimerSeconds()) }}) }
-                            </button>
-                        </div>
-                    </div>
-                    } @else {
-                    <div class="form-actions">
-                        <button mat-flat-button (click)="generateMcCode()" [disabled]="mcLoading()">
-                            @if (mcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                               >{{ 'Generate linking code' | t }}</span> }
-                        </button>
-                    </div>
-                    }
-                    }
-
-                    <mat-divider class="section-divider" />
-
-                    <h3 class="section-heading"><mat-icon svgIcon="mc:logos/discord"></mat-icon> <span>{{ 'Discord' | t }}</span>
-                    </h3>
-                    @if (op.isDiscordLinked) {
-                    <div class="link-status linked">
-                        <mat-icon svgIcon="mc:ui/check"></mat-icon>
-                        <span>{{ 'Linked to' | t }} <strong>{{ op.discordUsername }}</strong></span>
-                        <span class="spacer"></span>
-                        <button mat-stroked-button color="warn" (click)="unlinkDc()" [disabled]="dcLoading()">
-                            @if (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                               >{{ 'Unlink' | t }}</span> }
-                        </button>
-                    </div>
-                    } @else {
-                    <div class="link-status"><mat-icon svgIcon="mc:ui/forbidden_circle"></mat-icon> <span>{{ 'Not linked' | t }}</span></div>
-                    @if (dcLinkData(); as dc) {
-                    <div class="link-code-box">
-                        <div class="link-instructions">
-                            <p>{{ dc.instructions ?? ('Use this code with the Discord bot:' | t) }}</p>
-                        </div>
-                        <div class="code-row">
-                            <code class="code-value" style="font-family: 'Minecraft'">{{ dc.code }}</code>
-                            <button mat-icon-button (click)="copyText(dc.code)" [matTooltip]="'Copy code' | t">
-                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
-                            </button>
-                        </div>
-                        @if (dc.discordUrl) {
-                        <div class="link-detail">
-                            <mat-icon svgIcon="mc:misc/globe"></mat-icon>
-                            <a [href]="dc.discordUrl" target="_blank" rel="noopener" style="font-family: 'Minecraft'">{{
-                                dc.discordUrl }}</a>
-                            <button mat-icon-button (click)="copyText(dc.discordUrl)" [matTooltip]="'Copy URL' | t">
-                                <mat-icon svgIcon="mc:ui/overlapping_sheets" class="copy-icon"></mat-icon>
-                            </button>
-                        </div>
-                        }
-                        <div class="link-detail"><mat-icon svgIcon="mc:misc/clock"></mat-icon>
-                            @if (dcTimerSeconds() > 0) { <span>{{ 'Expires in' | t }} {{ formatTimer(dcTimerSeconds()) }}</span> }
-                            @else { <span>{{ 'Code expired' | t }}</span> }
-                        </div>
-                        <div class="form-actions">
-                            <button mat-stroked-button (click)="checkDcStatus()" [disabled]="dcLoading()">@if
-                                (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                                   >{{ 'Check status' | t }}</span>
-                                }</button>
-                            <button mat-stroked-button (click)="generateDcCode()"
-                                [disabled]="dcLoading() || dcTimerSeconds() > 0">
-                                <span>{{ 'Regenerate code' | t }}</span> @if (dcTimerSeconds() > 0) { ({{
-                                formatTimer(dcTimerSeconds()) }}) }
-                            </button>
-                        </div>
-                    </div>
-                    } @else {
-                    <div class="form-actions">
-                        <button mat-flat-button (click)="generateDcCode()" [disabled]="dcLoading()">
-                            @if (dcLoading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { <span
-                               >{{ 'Generate linking code' | t }}</span> }
-                        </button>
-                    </div>
-                    }
                     }
 
             </div>
@@ -824,10 +849,3 @@
     </mat-tab-group>
     }
 </div>
-
-@if (zoomedImage(); as zoomed) {
-<div class="image-zoom-overlay" (click)="zoomedImage.set(null)">
-    <img [src]="zoomed | userImg" alt="" draggable="false" [class.avatar]="zoomedIsAvatar()"
-        [class.pixelated]="zoomedPixelated()" (load)="onZoomLoad($event)" />
-</div>
-}

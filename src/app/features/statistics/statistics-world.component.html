@@ -3,7 +3,8 @@
         <mat-icon svgIcon="mc:arrows/arrow_left"></mat-icon>
     </button>
     @if (iconUrl(); as src) {
-    <img class="world-icon" [src]="src" alt="" />
+    <img class="world-icon" [src]="src" alt="" role="button" tabindex="0" [attr.aria-label]="'Enlarge picture' | t"
+        (click)="zoom.emit(src)" (keydown.enter)="zoom.emit(src)" />
     } @else {
     <mat-icon [svgIcon]="place().solo ? 'mc:shapes/cube' : 'mc:misc/globe'"></mat-icon>
     }

@@ -12,7 +12,7 @@
         }
     </app-empty-state>
 } @else if (world(); as w) {
-    <app-statistics-world [place]="w" [iconUrl]="w.icon ? iconUrl(w.icon) : null" (back)="close()" />
+    <app-statistics-world [place]="w" [iconUrl]="w.icon ? iconUrl(w.icon) : null" (back)="close()" (zoom)="zoom($event)" />
 } @else {
     <mat-card appearance="outlined">
         <mat-card-content class="summary">
@@ -29,7 +29,8 @@
                 <td mat-cell *matCellDef="let p">
                     <span class="world">
                         @if (p.icon) {
-                        <img class="world-icon" [src]="iconUrl(p.icon)" alt="" loading="lazy" />
+                        <img class="world-icon" [src]="iconUrl(p.icon)" alt="" loading="lazy" role="button" tabindex="0"
+                            [attr.aria-label]="'Enlarge picture' | t" (click)="zoom(iconUrl(p.icon))" (keydown.enter)="zoom(iconUrl(p.icon))" />
                         } @else {
                         <mat-icon [svgIcon]="p.solo ? 'mc:shapes/cube' : 'mc:misc/globe'"
                             [attr.aria-label]="(p.solo ? 'Singleplayer' : 'Multiplayer') | t"></mat-icon>
@@ -66,3 +67,4 @@
         }
     </div>
 }
+

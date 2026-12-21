@@ -35,7 +35,23 @@ export interface Place {
     dimensions: Record<string, number>;
     modes: Record<string, number>;
     stats: Record<string, { raw: number; formatted: string }>;
+    counts?: Record<string, number>;
+    highs?: Record<string, number>;
+    lows?: Record<string, number>;
+    met?: string[];
+    life?: number;
 }
+
+const EXTRA_COUNTS: [string, string][] = [
+    ['chat', 'Chat Messages'], ['commands', 'Commands'], ['private_messages', 'Private Messages'],
+    ['dimension_changes', 'Dimension Changes'], ['screenshots', 'Screenshots'], ['clicks.left', 'Left Clicks'],
+    ['clicks.right', 'Right Clicks'], ['signs', 'Signs Edited'], ['books', 'Books Written'],
+];
+const EXTRA_HIGHS: [string, string, string][] = [
+    ['total_placed', 'Blocks Placed', ''], ['total_mined', 'Blocks Mined', ''], ['total_crafted', 'Items Crafted', ''],
+    ['advancements', 'Advancements', ''], ['xp_level', 'Highest XP Level', ''], ['y_max', 'Highest Y', ''],
+    ['farthest', 'Farthest From 0 0', ' blocks'], ['elytra_distance', 'Longest Elytra Flight', ' blocks'],
+];
 
 interface Row {
     label: string;
@@ -60,6 +76,7 @@ export class StatisticsWorldComponent {
     private location = inject(Location);
     readonly place = input.required<Place>();
     readonly iconUrl = input<string | null>(null);
+    readonly zoom = output<string>();
     readonly back = output<void>();
     readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
     readonly itemColumns = ITEM_COLUMNS;
@@ -196,8 +213,40 @@ export class StatisticsWorldComponent {
         for (const group of [p.dimensions, p.modes])
             for (const [key, time] of Object.entries(group ?? {}))
                 rows.push({ label: this.pretty(key), value: this.duration(time), amount: time });
+        rows.push(...this.extras(p));
         for (const [day, time] of Object.entries(p.days ?? {}).sort(([a], [b]) => b.localeCompare(a)))
             rows.push({ label: day, value: this.duration(time), amount: time });
+        return rows;
+    }
+
+    private extras(p: Place): Row[] {
+        const rows: Row[] = [];
+        const counts = p.counts ?? {}, highs = p.highs ?? {}, lows = p.lows ?? {};
+        const number = (n: number) => n.toLocaleString('en-US');
+        const afk = counts['afk'] ?? 0;
+        if (afk > 0) {
+            const active = Math.max(0, playTime(p) - afk);
+            rows.push({ label: 'Active Time', value: this.duration(active), amount: active });
+            rows.push({ label: 'AFK Time', value: this.duration(afk), amount: afk });
+        }
+        const life = Math.max(highs['longest_life'] ?? 0, p.life ?? 0);
+        if (life > 0) rows.push({ label: 'Longest Life', value: this.duration(life), amount: life });
+        for (const [key, label] of EXTRA_COUNTS)
+            if (counts[key]) rows.push({ label, value: number(counts[key]), amount: counts[key] });
+        if (p.met?.length) rows.push({ label: 'Players Met', value: number(p.met.length), amount: p.met.length });
+        for (const [key, label, unit] of EXTRA_HIGHS) {
+            const v = highs[key];
+            if (v === undefined || v === 0 && key !== 'y_max') continue;
+            rows.push({ label, value: number(v) + unit, amount: v });
+        }
+        if (lows['y_min'] !== undefined) rows.push({ label: 'Lowest Y', value: number(lows['y_min']), amount: lows['y_min'] });
+        if (highs['elytra_speed']) rows.push({ label: 'Fastest Elytra Speed', value: `${(highs['elytra_speed'] / 10).toFixed(1)} blocks/s`, amount: highs['elytra_speed'] });
+        for (const [key, v] of Object.entries(counts))
+            if (key.startsWith('distance.'))
+                rows.push({ label: `Distance · ${this.pretty(key.slice('distance.'.length))}`, value: `${number(Math.floor(v / 100))} blocks`, amount: v });
+        for (const [key, v] of Object.entries(counts))
+            if (key.startsWith('deaths.'))
+                rows.push({ label: `Deaths · ${this.pretty(key.slice('deaths.'.length).replace(/^(attack|fell)\./, '').replace(/\./g, ' '))}`, value: number(v), amount: v });
         return rows;
     }
 

@@ -1,8 +1,9 @@
+import { openImageZoom } from '../../shared/components/image-zoom-dialog/image-zoom-dialog.component';
 import { StatisticsComponent } from '../statistics/statistics.component';
 import { TabLinksDirective } from '../../shared/directives/tab-links.directive';
 import { queryInt, updateQuery } from '../../shared/utils/url-state';
 import { SubscriptionActionsService } from '../../core/services/subscription-actions.service';
-import { Component, OnInit, OnDestroy, inject, signal, computed, effect, Injector, ElementRef, ViewChild, afterNextRender, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed, effect, Injector, ElementRef, ViewChild, afterNextRender } from '@angular/core';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -15,7 +16,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { environment } from '../../environments/environment';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTableModule } from '@angular/material/table';
@@ -54,7 +54,7 @@ import { DiscordCardDialogComponent, type DiscordCardDialogData } from '../../sh
 import { OgMetaService } from '../../core/services/og-meta.service';
 import { SessionService } from '../../core/services/session.service';
 import { ToastService } from '../../core/services/toast.service';
-import { UserImgPipe } from '../../shared/pipes/image-url.pipe';
+import { UserImgPipe, userImageUrl } from '../../shared/pipes/image-url.pipe';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 import { SkeletonImgComponent } from '../../shared/components/skeleton-img/skeleton-img.component';
@@ -73,6 +73,10 @@ import { McIconPipe } from '../../shared/pipes/mc-icon.pipe';
 const MAX_IMAGE_MB = 15;
 const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
 
+type Audience = 'everyone' | 'starred' | 'nobody';
+
+export const PROFILE_TAB = { schematics: 0, starred: 1, statistics: 2, account: 3, saveManager: 4, securityKeys: 5 } as const;
+
 @Component({
     selector: 'app-public-profile',
     standalone: true,
@@ -88,7 +92,6 @@ const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
         MatProgressBarModule,
         MatChipsModule,
         MatDividerModule,
-        MatSlideToggleModule,
         MatTabsModule,
         MatTableModule,
         MatTooltipModule,
@@ -196,7 +199,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
     onBadgeClick(badge: unknown): void {
         if (!this.isPremiumBadge(badge)) return;
         if (this.isOwnProfile()) {
-            this.selectedTab.set(5);
+            this.selectedTab.set(PROFILE_TAB.saveManager);
             setTimeout(() => this.scrollToSection('premium'), 300);
             setTimeout(() => this.highlightSection.set('premium-badge'), 900);
             setTimeout(() => this.highlightSection.set(null), 2400);
@@ -249,45 +252,70 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
 
     readonly isOwnProfile = signal(false);
     readonly profileUsername = signal('');
-    readonly statsPublic = signal(false);
-    readonly statsSaving = signal(false);
-    private readonly statsUrl = environment.apiProjectBasePath + '/api/Statistics/visibility';
+    readonly starredView = signal<'schematics' | 'users'>('schematics');
 
-    private loadStatsVisibility(username: string): void {
+    setStarredView(view: 'schematics' | 'users'): void {
+        this.starredView.set(view);
+        const params = new URLSearchParams(window.location.search);
+        if (view === 'users') params.set('starred', 'users'); else params.delete('starred');
+        const qs = params.toString();
+        this.location.replaceState(window.location.pathname + (qs ? '?' + qs : ''));
+    }
+    readonly statsPublic = signal(false);
+    readonly statsAudience = signal<Audience>('nobody');
+    readonly starredAudience = signal<Audience>('nobody');
+    readonly audiences: { value: Audience; label: string }[] = [
+        { value: 'everyone', label: 'Everyone' },
+        { value: 'starred', label: 'Users I starred' },
+        { value: 'nobody', label: 'No one' },
+    ];
+    readonly starredVisible = signal(false);
+    readonly privacySaving = signal(false);
+    readonly statisticsTab = computed(() => this.isOwnProfile() || this.starredVisible() ? PROFILE_TAB.statistics : PROFILE_TAB.starred);
+    private readonly privacyUrl = environment.apiProjectBasePath + '/api/Privacy';
+
+    private loadPrivacy(username: string): void {
         this.statsPublic.set(false);
-        const url = this.isOwnProfile() ? this.statsUrl : `${this.statsUrl}/${encodeURIComponent(username)}`;
-        this.http.get<{ public: boolean }>(url).subscribe({
+        this.statsAudience.set('nobody');
+        this.starredAudience.set('nobody');
+        if (this.isOwnProfile()) {
+            this.http.get<{ statistics: Audience; starred: Audience }>(this.privacyUrl).subscribe({
+                next: res => {
+                    if (this.profileUsername() !== username) return;
+                    this.statsAudience.set(res.statistics);
+                    this.starredAudience.set(res.starred);
+                },
+                error: () => {},
+            });
+            return;
+        }
+        this.http.get<{ public: boolean }>(`${environment.apiProjectBasePath}/api/Statistics/visibility/${encodeURIComponent(username)}`).subscribe({
             next: res => { if (this.profileUsername() === username) this.statsPublic.set(res.public); },
             error: () => {},
         });
     }
 
-    setStatsPublic(value: boolean): void {
-        this.statsSaving.set(true);
-        this.http.put<{ public: boolean }>(this.statsUrl, { public: value }).subscribe({
-            next: res => { this.statsPublic.set(res.public); this.statsSaving.set(false); },
-            error: () => { this.statsPublic.set(!value); this.statsSaving.set(false); this.toast.error('Could not update your statistics visibility.'); },
+    setPrivacy(setting: 'statistics' | 'starred', value: Audience): void {
+        const target = setting === 'statistics' ? this.statsAudience : this.starredAudience;
+        const previous = target();
+        target.set(value);
+        this.privacySaving.set(true);
+        this.http.put<{ statistics: Audience; starred: Audience }>(this.privacyUrl, { [setting]: value }).subscribe({
+            next: res => {
+                this.statsAudience.set(res.statistics);
+                this.starredAudience.set(res.starred);
+                this.privacySaving.set(false);
+            },
+            error: () => {
+                target.set(previous);
+                this.privacySaving.set(false);
+                this.toast.error('Could not update your privacy settings.');
+            },
         });
     }
-    readonly zoomedImage = signal<string | null>(null);
-    readonly zoomedIsAvatar = signal(false);
-    readonly zoomedPixelated = signal(false);
-
     openZoom(path: string | null | undefined, avatar: boolean): void {
         if (!path) return;
-        this.zoomedIsAvatar.set(avatar);
-        this.zoomedPixelated.set(false);
-        this.zoomedImage.set(path);
-    }
-
-    onZoomLoad(event: Event): void {
-        const img = event.target as HTMLImageElement;
-        this.zoomedPixelated.set(img.naturalWidth > 0 && img.naturalWidth <= 256);
-    }
-
-    @HostListener('document:keydown.escape')
-    closeZoom(): void {
-        this.zoomedImage.set(null);
+        openImageZoom(this.dialog, { src: userImageUrl(path), square: avatar });
     }
     readonly loading = signal(true);
     readonly error = signal('');
@@ -526,8 +554,10 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
 
             const tabParam = parseInt(this.route.snapshot.queryParams['tab'], 10);
             if (!isNaN(tabParam)) this.selectedTab.set(tabParam);
+            this.starredView.set(this.route.snapshot.queryParams['starred'] === 'users' ? 'users' : 'schematics');
 
             const sectionParam = this.route.snapshot.queryParams['section'];
+            if (sectionParam === 'premium') this.selectedTab.set(PROFILE_TAB.saveManager);
             if (sectionParam) {
 
                 setTimeout(() => this.scrollToSection(sectionParam), 600);
@@ -544,7 +574,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
             }
             this.loadSchematics(username);
             this.profileUsername.set(username);
-            this.loadStatsVisibility(username);
+            this.loadPrivacy(username);
         });
     }
 
@@ -655,6 +685,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
                 this.ogMeta.setUser({ username: res.username ?? null, biographie: (res as any).biographie ?? null, filePath: (res as any).filePath ?? null });
                 this.likedSchematics.set(res.likedSchematics ?? []);
                 this.likedUsers.set(res.likedUsers ?? []);
+                this.starredVisible.set(res.starredVisible ?? false);
                 this.loadingContent.set(false);
             },
             error: (err) => {
@@ -675,7 +706,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
         const params = new URLSearchParams(window.location.search);
         if (index) params.set('tab', String(index)); else params.delete('tab');
         params.delete('section');
-        if (index === 6) {
+        if (index !== PROFILE_TAB.starred || !this.isOwnProfile() && !this.starredVisible()) params.delete('starred');
+        if (index === this.statisticsTab()) {
             this.statistics?.restoreView();
         } else {
             for (const key of ['statsWorld', 'statsTab', 'statsQuery', 'statsSort', 'statsDir', 'statsPage', 'statsPageSize', 'listPage', 'listPageSize']) {

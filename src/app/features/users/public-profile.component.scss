@@ -540,6 +540,22 @@ $sk: linear-gradient(90deg,
     max-width: 100%;
 }
 
+.privacy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.starred-head {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.starred-select {
+    width: 160px;
+}
+
 .schematic-grid {
     columns: 260px auto;
     column-gap: 1rem;
@@ -1201,33 +1217,3 @@ button mat-icon.mc-icon--fixed-white {
     height: 100%;
 }
 
-.image-zoom-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(6px);
-    animation: overlay-fade-in 0.15s ease-out both;
-    cursor: zoom-out;
-
-    img {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        border-radius: 8px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-
-        &.avatar {
-            width: min(512px, 80vh, 90vw);
-            height: min(512px, 80vh, 90vw);
-        }
-
-        &.pixelated {
-            image-rendering: pixelated;
-        }
-    }
-}
