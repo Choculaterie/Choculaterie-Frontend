@@ -42,16 +42,6 @@ export interface Place {
     life?: number;
 }
 
-const EXTRA_COUNTS: [string, string][] = [
-    ['chat', 'Chat Messages'], ['commands', 'Commands'], ['private_messages', 'Private Messages'],
-    ['dimension_changes', 'Dimension Changes'], ['screenshots', 'Screenshots'], ['clicks.left', 'Left Clicks'],
-    ['clicks.right', 'Right Clicks'], ['signs', 'Signs Edited'], ['books', 'Books Written'],
-];
-const EXTRA_HIGHS: [string, string, string][] = [
-    ['total_placed', 'Blocks Placed', ''], ['total_mined', 'Blocks Mined', ''], ['total_crafted', 'Items Crafted', ''],
-    ['advancements', 'Advancements', ''], ['xp_level', 'Highest XP Level', ''], ['y_max', 'Highest Y', ''],
-    ['farthest', 'Farthest From 0 0', ' blocks'], ['elytra_distance', 'Longest Elytra Flight', ' blocks'],
-];
 
 interface Row {
     label: string;
@@ -197,56 +187,65 @@ export class StatisticsWorldComponent {
     }
 
     private activity(p: Place): Row[] {
-        const rows: Row[] = [
-            { label: 'Play Time', value: this.duration(playTime(p)), amount: playTime(p) },
-            ...(p.sessions > 0 ? [
-                { label: 'Sessions', value: String(p.sessions), amount: p.sessions },
-                { label: 'Last Session', value: this.duration(p.current ?? 0), amount: p.current ?? 0 },
-                { label: 'Longest Session', value: this.duration(p.longest), amount: p.longest },
-                { label: 'Average Session', value: this.duration(p.time / Math.max(1, p.sessions)), amount: 0 },
-            ] : []),
-            ...(p.first > 0 ? [{ label: 'First Played', value: this.date(p.first), amount: p.first }] : []),
-            ...(p.last > 0 ? [{ label: 'Last Played', value: this.date(p.last), amount: p.last }] : []),
-            ...(Object.keys(p.days ?? {}).length > 0
-                ? [{ label: 'Days Played', value: String(Object.keys(p.days ?? {}).length), amount: 0 }] : []),
-        ];
-        for (const group of [p.dimensions, p.modes])
-            for (const [key, time] of Object.entries(group ?? {}))
-                rows.push({ label: this.pretty(key), value: this.duration(time), amount: time });
-        rows.push(...this.extras(p));
-        for (const [day, time] of Object.entries(p.days ?? {}).sort(([a], [b]) => b.localeCompare(a)))
-            rows.push({ label: day, value: this.duration(time), amount: time });
-        return rows;
-    }
-
-    private extras(p: Place): Row[] {
         const rows: Row[] = [];
         const counts = p.counts ?? {}, highs = p.highs ?? {}, lows = p.lows ?? {};
         const number = (n: number) => n.toLocaleString('en-US');
+        const add = (label: string, value: string, amount: number) => rows.push({ label, value, amount });
+        const count = (key: string, label: string) => { if (counts[key]) add(label, number(counts[key]), counts[key]); };
+        const high = (key: string, label: string, unit = '') => { if (highs[key]) add(label, number(highs[key]) + unit, highs[key]); };
+
+        add('Play Time', this.duration(playTime(p)), playTime(p));
         const afk = counts['afk'] ?? 0;
         if (afk > 0) {
             const active = Math.max(0, playTime(p) - afk);
-            rows.push({ label: 'Active Time', value: this.duration(active), amount: active });
-            rows.push({ label: 'AFK Time', value: this.duration(afk), amount: afk });
+            add('Active Time', this.duration(active), active);
+            add('AFK Time', this.duration(afk), afk);
+        }
+        if (p.sessions > 0) {
+            add('Sessions', String(p.sessions), p.sessions);
+            add('Longest Session', this.duration(p.longest), p.longest);
+            add('Last Session', this.duration(p.current ?? 0), p.current ?? 0);
+            add('Average Session', this.duration(p.time / Math.max(1, p.sessions)), 0);
         }
         const life = Math.max(highs['longest_life'] ?? 0, p.life ?? 0);
-        if (life > 0) rows.push({ label: 'Longest Life', value: this.duration(life), amount: life });
-        for (const [key, label] of EXTRA_COUNTS)
-            if (counts[key]) rows.push({ label, value: number(counts[key]), amount: counts[key] });
-        if (p.met?.length) rows.push({ label: 'Players Met', value: number(p.met.length), amount: p.met.length });
-        for (const [key, label, unit] of EXTRA_HIGHS) {
-            const v = highs[key];
-            if (v === undefined || v === 0 && key !== 'y_max') continue;
-            rows.push({ label, value: number(v) + unit, amount: v });
-        }
-        if (lows['y_min'] !== undefined) rows.push({ label: 'Lowest Y', value: number(lows['y_min']), amount: lows['y_min'] });
-        if (highs['elytra_speed']) rows.push({ label: 'Fastest Elytra Speed', value: `${(highs['elytra_speed'] / 10).toFixed(1)} blocks/s`, amount: highs['elytra_speed'] });
+        if (life > 0) add('Longest Life', this.duration(life), life);
+        if (p.first > 0) add('First Played', this.date(p.first), p.first);
+        if (p.last > 0) add('Last Played', this.date(p.last), p.last);
+        const days = Object.keys(p.days ?? {}).length;
+        if (days > 0) add('Days Played', String(days), 0);
+        for (const group of [p.dimensions, p.modes])
+            for (const [key, time] of Object.entries(group ?? {}))
+                add(this.pretty(key), this.duration(time), time);
+
         for (const [key, v] of Object.entries(counts))
             if (key.startsWith('distance.'))
-                rows.push({ label: `Distance · ${this.pretty(key.slice('distance.'.length))}`, value: `${number(Math.floor(v / 100))} blocks`, amount: v });
+                add(`Distance · ${this.pretty(key.slice('distance.'.length))}`, `${number(Math.floor(v / 100))} blocks`, v);
+        high('farthest', 'Farthest From 0 0', ' blocks');
+        if (highs['y_max'] !== undefined) add('Highest Y', number(highs['y_max']), highs['y_max']);
+        if (lows['y_min'] !== undefined) add('Lowest Y', number(lows['y_min']), lows['y_min']);
+        count('dimension_changes', 'Dimension Changes');
+        high('elytra_distance', 'Longest Elytra Flight', ' blocks');
+        if (highs['elytra_speed']) add('Fastest Elytra Speed', `${(highs['elytra_speed'] / 10).toFixed(1)} blocks/s`, highs['elytra_speed']);
+
+        high('total_placed', 'Blocks Placed');
+        high('total_mined', 'Blocks Mined');
+        high('total_crafted', 'Items Crafted');
+        high('advancements', 'Advancements');
+        high('xp_level', 'Highest XP Level');
+
         for (const [key, v] of Object.entries(counts))
             if (key.startsWith('deaths.'))
-                rows.push({ label: `Deaths · ${this.pretty(key.slice('deaths.'.length).replace(/^(attack|fell)\./, '').replace(/\./g, ' '))}`, value: number(v), amount: v });
+                add(`Deaths · ${this.pretty(key.slice('deaths.'.length).replace(/^(attack|fell)\./, '').replace(/\./g, ' '))}`, number(v), v);
+
+        count('chat', 'Chat Messages');
+        count('private_messages', 'Private Messages');
+        count('commands', 'Commands');
+        if (p.met?.length) add('Players Met', number(p.met.length), p.met.length);
+        count('signs', 'Signs Edited');
+        count('books', 'Books Written');
+        count('screenshots', 'Screenshots');
+        count('clicks.left', 'Left Clicks');
+        count('clicks.right', 'Right Clicks');
         return rows;
     }
 
