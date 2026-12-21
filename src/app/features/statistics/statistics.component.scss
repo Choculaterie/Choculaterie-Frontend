@@ -10,7 +10,3 @@ td { overflow-wrap: anywhere; }
 .world { display: inline-flex; align-items: center; gap: .5rem; }
 .mat-column-time, .mat-column-sessions, .mat-column-last { font-variant-numeric: tabular-nums; }
 .mat-column-open { width: 56px; text-align: right; }
-.world-row { cursor: pointer; }
-@media (hover: hover) {
-    .world-row:hover { background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); }
-}

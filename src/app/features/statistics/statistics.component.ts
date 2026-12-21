@@ -34,8 +34,14 @@ export class StatisticsComponent {
     readonly solo = computed(() => this.places().reduce((sum, p) => sum + (p.solo ? p.time : 0), 0));
     readonly sessions = computed(() => this.places().reduce((sum, p) => sum + p.sessions, 0));
     readonly columns = ['world', 'time', 'sessions', 'last', 'open'];
-    readonly opened = signal(queryParam('statsWorld'));
+    readonly opened = signal<string | null>(null);
     readonly world = computed(() => this.places().find(p => p.id === this.opened()));
+
+    restoreView() {
+        this.opened.set(queryParam('statsWorld'));
+        this.page.set(Math.max(0, queryInt('listPage', 1) - 1));
+        this.size.set(queryInt('listPageSize', 25, this.sizes));
+    }
 
     open(place: Place) {
         this.opened.set(place.id);
@@ -50,8 +56,8 @@ export class StatisticsComponent {
     }
 
     readonly sizes = [25, 50, 100];
-    readonly page = signal(Math.max(0, queryInt('listPage', 1) - 1));
-    readonly size = signal(queryInt('listPageSize', 25, this.sizes));
+    readonly page = signal(0);
+    readonly size = signal(25);
     readonly visible = computed(() => this.places().slice(this.page() * this.size(), (this.page() + 1) * this.size()));
 
     paginate(event: PageEvent) {
@@ -60,7 +66,10 @@ export class StatisticsComponent {
         updateQuery(this.location, { listPage: event.pageIndex ? event.pageIndex + 1 : null, listPageSize: event.pageSize === 25 ? null : event.pageSize });
     }
 
-    constructor() { this.load(); }
+    constructor() {
+        this.restoreView();
+        this.load();
+    }
 
     load() {
         this.failed.set(false);

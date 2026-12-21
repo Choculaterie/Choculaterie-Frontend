@@ -195,8 +195,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
         if (this.isOwnProfile()) {
             this.selectedTab.set(5);
             setTimeout(() => this.scrollToSection('premium'), 300);
-            setTimeout(() => this.highlightSection.set('premium'), 900);
-            setTimeout(() => this.highlightSection.set(null), 4900);
+            setTimeout(() => this.highlightSection.set('premium-badge'), 900);
+            setTimeout(() => this.highlightSection.set(null), 2400);
         } else {
             this.router.navigate(['/premium']);
         }
@@ -294,6 +294,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
 
     private gridResizeObserver?: ResizeObserver;
     private readonly numColumns = signal(1);
+    @ViewChild(StatisticsComponent) private statistics?: StatisticsComponent;
     @ViewChild('schematicGrid') private schematicGrid?: ElementRef<HTMLElement>;
     readonly loadingSchematics = signal(true);
     readonly schematicsPage = signal(0);
@@ -648,6 +649,13 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
         const params = new URLSearchParams(window.location.search);
         if (index) params.set('tab', String(index)); else params.delete('tab');
         params.delete('section');
+        if (index === 6) {
+            this.statistics?.restoreView();
+        } else {
+            for (const key of ['statsWorld', 'statsTab', 'statsQuery', 'statsSort', 'statsDir', 'statsPage', 'statsPageSize', 'listPage', 'listPageSize']) {
+                params.delete(key);
+            }
+        }
         const qs = params.toString();
         this.location.replaceState(window.location.pathname + (qs ? '?' + qs : ''));
 

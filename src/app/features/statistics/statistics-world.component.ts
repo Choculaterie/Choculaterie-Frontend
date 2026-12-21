@@ -58,38 +58,49 @@ export class StatisticsWorldComponent {
     readonly sizes = [25, 50, 100];
     readonly names = signal<Record<string, string>>({});
     readonly tab = signal(queryInt('statsTab', 0, [0, 1, 2, 3, 4]));
-    readonly query = signal(queryParam('statsQuery') ?? '');
-    readonly sort = signal<Sort>({ active: queryParam('statsSort') ?? '', direction: (queryParam('statsDir') as Sort['direction']) ?? '' });
-    readonly page = signal(Math.max(0, queryInt('statsPage', 1) - 1));
     readonly size = signal(queryInt('statsPageSize', 25, this.sizes));
-
-    readonly columns = computed(() => {
-        switch (this.tab()) {
-            case 2: return ['label', ...ITEM_COLUMNS];
-            case 3: return ['label', ...MOB_COLUMNS];
-            default: return ['label', 'value'];
-        }
-    });
-
-    readonly rows = computed(() => {
-        const p = this.place();
-        const tab = this.tab();
-        const rows = tab === 0 ? this.activity(p) : tab === 2 || tab === 3 ? this.grouped(p, tab === 2) : this.counters(p, tab === 1);
-        if (tab === 0) return rows;
-        const term = this.query().trim().toLowerCase();
-        const found = term ? rows.filter(r => r.label.toLowerCase().includes(term)) : rows;
-        const { active, direction } = this.sort();
-        const by = (r: Row) => active === 'label' ? r.label : active === 'value' ? r.amount
-            : r.counts?.[(tab === 2 ? ITEM_COLUMNS : MOB_COLUMNS).indexOf(active)] ?? 0;
-        if (!direction || !active) return found.sort((a, b) => a.label.localeCompare(b.label));
-        const sign = direction === 'asc' ? 1 : -1;
-        return found.sort((a, b) => {
-            const x = by(a), y = by(b);
-            return (typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number)) * sign || a.label.localeCompare(b.label);
+    readonly views = this.tabs.map((_, tab) => {
+        const initial = tab === this.tab();
+        const query = signal(initial ? queryParam('statsQuery') ?? '' : '');
+        const sort = signal<Sort>({
+            active: initial ? queryParam('statsSort') ?? '' : '',
+            direction: initial ? (queryParam('statsDir') as Sort['direction']) ?? '' : '',
         });
+        const page = signal(initial ? Math.max(0, queryInt('statsPage', 1) - 1) : 0);
+
+        const columns = computed(() => {
+            switch (tab) {
+                case 2: return ['label', ...ITEM_COLUMNS];
+                case 3: return ['label', ...MOB_COLUMNS];
+                default: return ['label', 'value'];
+            }
+        });
+
+        const rows = computed(() => {
+            const p = this.place();
+            const rows = tab === 0 ? this.activity(p) : tab === 2 || tab === 3 ? this.grouped(p, tab === 2) : this.counters(p, tab === 1);
+            if (tab === 0) return rows;
+            const term = query().trim().toLowerCase();
+            const found = term ? rows.filter(r => r.label.toLowerCase().includes(term)) : rows;
+            const { active, direction } = sort();
+            const by = (r: Row) => active === 'label' ? r.label : active === 'value' ? r.amount
+                : r.counts?.[(tab === 2 ? ITEM_COLUMNS : MOB_COLUMNS).indexOf(active)] ?? 0;
+            if (!direction || !active) return found.sort((a, b) => a.label.localeCompare(b.label));
+            const sign = direction === 'asc' ? 1 : -1;
+            return found.sort((a, b) => {
+                const x = by(a), y = by(b);
+                return (typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number)) * sign || a.label.localeCompare(b.label);
+            });
+        });
+
+        const visible = computed(() => rows().slice(page() * this.size(), (page() + 1) * this.size()));
+
+        return { query, sort, page, columns, rows, visible };
     });
 
-    readonly visible = computed(() => this.rows().slice(this.page() * this.size(), (this.page() + 1) * this.size()));
+    private get current() {
+        return this.views[this.tab()];
+    }
 
     constructor() {
         namesRequest ??= new Promise(resolve => this.http.get<Record<string, string>>('/assets/minecraft-names.json')
@@ -98,42 +109,43 @@ export class StatisticsWorldComponent {
     }
 
     selectTab(index: number) {
+        if (index === this.tab()) return;
         this.tab.set(index);
-        this.query.set('');
-        this.sort.set({ active: '', direction: '' });
-        this.page.set(0);
+        this.current.query.set('');
+        this.current.sort.set({ active: '', direction: '' });
+        this.current.page.set(0);
         this.save();
     }
 
     search(value: string) {
         const term = value.trim();
         if (term.length === 1) return;
-        if (term === this.query()) return;
-        this.query.set(term);
-        this.page.set(0);
+        if (term === this.current.query()) return;
+        this.current.query.set(term);
+        this.current.page.set(0);
         this.save();
     }
 
     sortBy(sort: Sort) {
-        this.sort.set(sort);
-        this.page.set(0);
+        this.current.sort.set(sort);
+        this.current.page.set(0);
         this.save();
     }
 
     paginate(event: PageEvent) {
-        this.page.set(event.pageIndex);
+        this.current.page.set(event.pageIndex);
         this.size.set(event.pageSize);
         this.save();
     }
 
     private save() {
-        const sort = this.sort();
+        const sort = this.current.sort();
         updateQuery(this.location, {
             statsTab: this.tab() || null,
-            statsQuery: this.query() || null,
+            statsQuery: this.current.query() || null,
             statsSort: sort.direction ? sort.active : null,
             statsDir: sort.direction || null,
-            statsPage: this.page() ? this.page() + 1 : null,
+            statsPage: this.current.page() ? this.current.page() + 1 : null,
             statsPageSize: this.size() === 25 ? null : this.size(),
         });
     }

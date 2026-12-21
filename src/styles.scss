@@ -784,6 +784,11 @@ html:not([data-theme]) {
   100% { background-position: -200% 0; }
 }
 
+mat-tab-group[appTabLinks] {
+  min-height: calc(100dvh - 80px);
+  scroll-margin-top: 80px;
+}
+
 .mat-mdc-tab-group .mat-mdc-tab.mdc-tab {
   height: auto;
   min-height: var(--mat-tab-container-height, 48px);

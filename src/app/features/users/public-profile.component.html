@@ -192,7 +192,7 @@
         </div>
     </div>
 
-    <mat-tab-group appTabLinks dynamicHeight disablePagination class="profile-tabs" [selectedIndex]="selectedTab()"
+    <mat-tab-group appTabLinks dynamicHeight preserveContent disablePagination class="profile-tabs" [selectedIndex]="selectedTab()"
         (selectedTabChange)="onTabChange($event.index)">
 
         <mat-tab [label]="'Schematics' | t">
@@ -706,7 +706,8 @@
                         </div>
                     </mat-card-content>
                     <div id="premium-section" class="premium-banner"
-                        [class.attention-flash]="highlightSection() === 'premium'">
+                        [class.flash-once]="highlightSection() === 'premium-badge'"
+                        [class.attention-flash]="highlightSection() === 'premium' || highlightSection() === 'premium-badge'">
                         @if (!loadingSubscription()) {
                         @let sub = subscription();
                         @if (sub?.isPremium) {
