@@ -1,0 +1,73 @@
+<div class="authorize-page">
+    @if (state() === 'loading') {
+        <div class="state-center"><app-loading-spinner [message]="'Loading authorization request…' | t" bare /></div>
+    } @else if (state() === 'pending') {
+        <mat-card class="auth-card">
+            <mat-card-content>
+                <div class="app-identity">
+                    <mat-icon svgIcon="mc:ui/warning" class="app-icon"></mat-icon>
+                    <div>
+                        <span class="app-name">Statistics</span>
+                        <span class="app-label">{{ 'wants access to your Minecraft statistics' | t }}</span>
+                    </div>
+                </div>
+                <mat-divider />
+                <div class="auth-info">
+                    <p>{{ 'You are logged in as' | t }} <strong>{{ session.user()?.username }}</strong>.</p>
+                    <div class="permission-list" role="list">
+                        <div class="permission">
+                            <mat-icon svgIcon="mc:ui/upload"></mat-icon>
+                            <span>{{ 'Upload statistics, play time and world and server names' | t }}</span>
+                        </div>
+                        <div class="permission">
+                            <mat-icon svgIcon="mc:ui/download"></mat-icon>
+                            <span>{{ 'Download statistics from your other devices' | t }}</span>
+                        </div>
+                    </div>
+                    <p class="expires-note">
+                        <mat-icon svgIcon="mc:misc/clock"></mat-icon>
+                        <span>{{ 'Request expires' | t }} {{ expiresAt | date:'shortTime' }} ({{ expiresAt | date:'mediumDate' }})</span>
+                    </p>
+                </div>
+                <div class="auth-actions">
+                    <button mat-flat-button color="primary" [disabled]="busy()" (click)="respond(true)">{{ 'Approve' | t }}</button>
+                    <button mat-stroked-button [disabled]="busy()" (click)="respond(false)">{{ 'Deny' | t }}</button>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    } @else if (state() === 'approved') {
+        <mat-card class="auth-card auth-card--success">
+            <mat-card-content>
+                <mat-icon svgIcon="mc:ui/check" class="state-icon state-icon--success"></mat-icon>
+                <h2>{{ 'Access approved' | t }}</h2>
+                <p>{{ 'Return to Minecraft. Your statistics will sync automatically.' | t }}</p>
+            @if (statisticsKey()) {
+            <div class="key-block">
+                <button class="key-toggle" (click)="toggleManualKey()">
+                    <span>{{ 'Statistics Key (manual fallback)' | t }}</span>
+                    <mat-icon svgIcon="mc:arrows/tild_full_down_2" class="key-toggle-arrow" [class.open]="showManualKey()"></mat-icon>
+                </button>
+                @if (showManualKey()) {
+                <div class="key-row">
+                    <span class="key-value mc-font">{{ statisticsKey() }}</span>
+                    <button mat-icon-button (click)="copyKey()" [matTooltip]="copiedKey() ? 'Copied!' : 'Copy'">
+                        <mat-icon [svgIcon]="copiedKey() ? 'mc:ui/check' : 'mc:ui/overlapping_sheets'"></mat-icon>
+                    </button>
+                </div>
+                <p class="key-note">{{ 'Only needed if the mod didn\'t receive the key automatically.' | t }}</p>
+                }
+            </div>
+            }
+                <a mat-flat-button [routerLink]="['/users', session.user()?.username]" [queryParams]="{ tab: 6 }">{{ 'View statistics' | t }}</a>
+            </mat-card-content>
+        </mat-card>
+    } @else {
+        <mat-card class="auth-card auth-card--warn">
+            <mat-card-content>
+                <mat-icon svgIcon="mc:ui/warning" class="state-icon state-icon--warn"></mat-icon>
+                <h2>{{ (state() === 'denied' ? 'Access denied' : state() === 'expired' ? 'Request expired' : 'Something went wrong') | t }}</h2>
+                <a mat-stroked-button routerLink="/">{{ 'Go home' | t }}</a>
+            </mat-card-content>
+        </mat-card>
+    }
+</div>

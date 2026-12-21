@@ -1,0 +1,223 @@
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
+
+export interface Place {
+    id: string;
+    name: string;
+    solo: boolean;
+    time: number;
+    first: number;
+    last: number;
+    sessions: number;
+    longest: number;
+    current: number;
+    days: Record<string, number>;
+    dimensions: Record<string, number>;
+    modes: Record<string, number>;
+    stats: Record<string, { raw: number; formatted: string }>;
+}
+
+interface Row {
+    label: string;
+    value: string;
+    amount: number;
+    counts?: number[];
+}
+
+const ITEM_COLUMNS = ['mined', 'broken', 'crafted', 'used', 'picked_up', 'dropped'];
+const MOB_COLUMNS = ['killed', 'killed_by'];
+let namesRequest: Promise<Record<string, string>> | null = null;
+
+@Component({
+    selector: 'app-statistics-world',
+    imports: [TPipe, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatPaginatorModule,
+        MatSortModule, MatTableModule, MatTabsModule, MatTooltipModule],
+    templateUrl: './statistics-world.component.html',
+    styleUrl: './statistics-world.component.scss',
+})
+export class StatisticsWorldComponent {
+    private http = inject(HttpClient);
+    private location = inject(Location);
+    readonly place = input.required<Place>();
+    readonly back = output<void>();
+    readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
+    readonly itemColumns = ITEM_COLUMNS;
+    readonly mobColumns = MOB_COLUMNS;
+    readonly sizes = [25, 50, 100];
+    readonly names = signal<Record<string, string>>({});
+    readonly tab = signal(queryInt('statsTab', 0, [0, 1, 2, 3, 4]));
+    readonly query = signal(queryParam('statsQuery') ?? '');
+    readonly sort = signal<Sort>({ active: queryParam('statsSort') ?? '', direction: (queryParam('statsDir') as Sort['direction']) ?? '' });
+    readonly page = signal(Math.max(0, queryInt('statsPage', 1) - 1));
+    readonly size = signal(queryInt('statsPageSize', 25, this.sizes));
+
+    readonly columns = computed(() => {
+        switch (this.tab()) {
+            case 2: return ['label', ...ITEM_COLUMNS];
+            case 3: return ['label', ...MOB_COLUMNS];
+            default: return ['label', 'value'];
+        }
+    });
+
+    readonly rows = computed(() => {
+        const p = this.place();
+        const tab = this.tab();
+        const rows = tab === 0 ? this.activity(p) : tab === 2 || tab === 3 ? this.grouped(p, tab === 2) : this.counters(p, tab === 1);
+        if (tab === 0) return rows;
+        const term = this.query().trim().toLowerCase();
+        const found = term ? rows.filter(r => r.label.toLowerCase().includes(term)) : rows;
+        const { active, direction } = this.sort();
+        const by = (r: Row) => active === 'label' ? r.label : active === 'value' ? r.amount
+            : r.counts?.[(tab === 2 ? ITEM_COLUMNS : MOB_COLUMNS).indexOf(active)] ?? 0;
+        if (!direction || !active) return found.sort((a, b) => a.label.localeCompare(b.label));
+        const sign = direction === 'asc' ? 1 : -1;
+        return found.sort((a, b) => {
+            const x = by(a), y = by(b);
+            return (typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number)) * sign || a.label.localeCompare(b.label);
+        });
+    });
+
+    readonly visible = computed(() => this.rows().slice(this.page() * this.size(), (this.page() + 1) * this.size()));
+
+    constructor() {
+        namesRequest ??= new Promise(resolve => this.http.get<Record<string, string>>('/assets/minecraft-names.json')
+            .subscribe({ next: resolve, error: () => resolve({}) }));
+        namesRequest.then(names => this.names.set(names));
+    }
+
+    selectTab(index: number) {
+        this.tab.set(index);
+        this.query.set('');
+        this.sort.set({ active: '', direction: '' });
+        this.page.set(0);
+        this.save();
+    }
+
+    search(value: string) {
+        const term = value.trim();
+        if (term.length === 1) return;
+        if (term === this.query()) return;
+        this.query.set(term);
+        this.page.set(0);
+        this.save();
+    }
+
+    sortBy(sort: Sort) {
+        this.sort.set(sort);
+        this.page.set(0);
+        this.save();
+    }
+
+    paginate(event: PageEvent) {
+        this.page.set(event.pageIndex);
+        this.size.set(event.pageSize);
+        this.save();
+    }
+
+    private save() {
+        const sort = this.sort();
+        updateQuery(this.location, {
+            statsTab: this.tab() || null,
+            statsQuery: this.query() || null,
+            statsSort: sort.direction ? sort.active : null,
+            statsDir: sort.direction || null,
+            statsPage: this.page() ? this.page() + 1 : null,
+            statsPageSize: this.size() === 25 ? null : this.size(),
+        });
+    }
+
+    private name(prefixes: string[], id: string) {
+        const names = this.names();
+        for (const prefix of prefixes) {
+            const found = names[prefix + id];
+            if (found) return found;
+        }
+        return this.pretty(id);
+    }
+
+    private pretty(id: string) {
+        const text = id.replaceAll('_', ' ');
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    private split(key: string) {
+        const at = key.indexOf(':');
+        if (at < 0) return null;
+        return { kind: key.slice(0, at).replace('minecraft.', ''), id: key.slice(at + 1).replace('minecraft.', '') };
+    }
+
+    private activity(p: Place): Row[] {
+        const rows: Row[] = [
+            { label: 'Play Time', value: this.duration(p.time), amount: p.time },
+            { label: 'Sessions', value: String(p.sessions), amount: p.sessions },
+            { label: 'Last Session', value: this.duration(p.current ?? 0), amount: p.current ?? 0 },
+            { label: 'Longest Session', value: this.duration(p.longest), amount: p.longest },
+            { label: 'Average Session', value: this.duration(p.time / Math.max(1, p.sessions)), amount: 0 },
+            { label: 'First Played', value: this.date(p.first), amount: p.first },
+            { label: 'Last Played', value: this.date(p.last), amount: p.last },
+            { label: 'Days Played', value: String(Object.keys(p.days ?? {}).length), amount: 0 },
+        ];
+        for (const group of [p.dimensions, p.modes])
+            for (const [key, time] of Object.entries(group ?? {}))
+                rows.push({ label: this.pretty(key), value: this.duration(time), amount: time });
+        for (const [day, time] of Object.entries(p.days ?? {}).sort(([a], [b]) => b.localeCompare(a)))
+            rows.push({ label: day, value: this.duration(time), amount: time });
+        return rows;
+    }
+
+    private counters(p: Place, general: boolean): Row[] {
+        const rows: Row[] = [];
+        for (const [key, counter] of Object.entries(p.stats ?? {})) {
+            const parts = this.split(key);
+            if (!parts) continue;
+            if (parts.kind === 'custom') {
+                rows.push({ label: this.name(['stat.minecraft.'], parts.id), value: counter.formatted, amount: counter.raw });
+                continue;
+            }
+            if (general) continue;
+            const mob = parts.kind === 'killed' || parts.kind === 'killed_by';
+            const target = mob ? this.name(['entity.minecraft.'], parts.id)
+                : this.name(parts.kind === 'mined' ? ['block.minecraft.', 'item.minecraft.'] : ['item.minecraft.', 'block.minecraft.'], parts.id);
+            rows.push({ label: `${this.pretty(parts.kind)} · ${target}`, value: counter.formatted, amount: counter.raw });
+        }
+        return rows;
+    }
+
+    private grouped(p: Place, items: boolean): Row[] {
+        const columns = items ? ITEM_COLUMNS : MOB_COLUMNS;
+        const groups = new Map<string, number[]>();
+        for (const [key, counter] of Object.entries(p.stats ?? {})) {
+            const parts = this.split(key);
+            const column = parts ? columns.indexOf(parts.kind) : -1;
+            if (!parts || column < 0 || !counter.raw) continue;
+            const counts = groups.get(parts.id) ?? groups.set(parts.id, columns.map(() => 0)).get(parts.id)!;
+            counts[column] = counter.raw;
+        }
+        return [...groups].map(([id, counts]) => ({
+            label: items ? this.name(['item.minecraft.', 'block.minecraft.'], id) : this.name(['entity.minecraft.'], id),
+            value: '', amount: counts.reduce((a, b) => a + b, 0), counts,
+        }));
+    }
+
+    duration(ms: number) {
+        const seconds = Math.floor(ms / 1000);
+        return [Math.floor(seconds / 3600) + 'h', Math.floor(seconds / 60) % 60 + 'm', seconds % 60 + 's']
+            .slice(seconds >= 3600 ? 0 : seconds >= 60 ? 1 : 2).join(' ');
+    }
+
+    private date(ms: number) {
+        return new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    }
+}

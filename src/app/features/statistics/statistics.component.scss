@@ -1,0 +1,16 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; scroll-margin-top: 80px; }
+.summary { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: space-around; }
+.summary div { display: grid; gap: .4rem; text-align: center; }
+strong { font: var(--mat-sys-title-large); color: var(--mat-sys-primary); }
+.empty-description { margin: 0; color: var(--mat-sys-on-surface-variant); font-size: .9rem; }
+.empty-description a { color: var(--mat-sys-primary); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; table-layout: fixed; }
+td { overflow-wrap: anywhere; }
+.world { display: inline-flex; align-items: center; gap: .5rem; }
+.mat-column-time, .mat-column-sessions, .mat-column-last { font-variant-numeric: tabular-nums; }
+.mat-column-open { width: 56px; text-align: right; }
+.world-row { cursor: pointer; }
+@media (hover: hover) {
+    .world-row:hover { background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); }
+}

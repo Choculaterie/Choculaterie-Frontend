@@ -1,3 +1,4 @@
+import { StatisticsComponent } from '../statistics/statistics.component';
 import { TabLinksDirective } from '../../shared/directives/tab-links.directive';
 import { queryInt, updateQuery } from '../../shared/utils/url-state';
 import { SubscriptionActionsService } from '../../core/services/subscription-actions.service';
@@ -73,7 +74,7 @@ const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
 @Component({
     selector: 'app-public-profile',
     standalone: true,
-    imports: [MatIconModule, McIconPipe, TabLinksDirective, TPipe,
+    imports: [StatisticsComponent, MatIconModule, McIconPipe, TabLinksDirective, TPipe,
         DatePipe,
         RouterLink,
         FormsModule,

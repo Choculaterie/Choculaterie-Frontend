@@ -1,0 +1,104 @@
+import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, Location } from '@angular/common';
+import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
+import { scrollBackTo, scrollIntoViewSoon } from '../../shared/utils/scroll';
+import { HttpClient } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { forkJoin } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Place, StatisticsWorldComponent } from './statistics-world.component';
+
+
+@Component({
+    selector: 'app-statistics',
+    imports: [EmptyStateComponent, LoadingSpinnerComponent, DatePipe, TPipe, MatButtonModule, MatCardModule, MatIconModule, MatTableModule, MatPaginatorModule, MatTooltipModule, StatisticsWorldComponent],
+    templateUrl: './statistics.component.html',
+    styleUrl: './statistics.component.scss',
+})
+export class StatisticsComponent {
+    private http = inject(HttpClient);
+    private location = inject(Location);
+    private url = environment.apiProjectBasePath + '/api/Statistics';
+    readonly places = signal<Place[]>([]);
+    readonly loading = signal(true);
+    readonly failed = signal(false);
+    readonly total = computed(() => this.places().reduce((sum, p) => sum + p.time, 0));
+    readonly solo = computed(() => this.places().reduce((sum, p) => sum + (p.solo ? p.time : 0), 0));
+    readonly sessions = computed(() => this.places().reduce((sum, p) => sum + p.sessions, 0));
+    readonly columns = ['world', 'time', 'sessions', 'last', 'open'];
+    readonly opened = signal(queryParam('statsWorld'));
+    readonly world = computed(() => this.places().find(p => p.id === this.opened()));
+
+    open(place: Place) {
+        this.opened.set(place.id);
+        updateQuery(this.location, { statsWorld: place.id });
+        scrollIntoViewSoon('app-statistics-world');
+    }
+
+    close() {
+        this.opened.set(null);
+        updateQuery(this.location, { statsWorld: null, statsTab: null, statsQuery: null, statsSort: null, statsDir: null, statsPage: null, statsPageSize: null });
+        scrollBackTo('app-statistics');
+    }
+
+    readonly sizes = [25, 50, 100];
+    readonly page = signal(Math.max(0, queryInt('listPage', 1) - 1));
+    readonly size = signal(queryInt('listPageSize', 25, this.sizes));
+    readonly visible = computed(() => this.places().slice(this.page() * this.size(), (this.page() + 1) * this.size()));
+
+    paginate(event: PageEvent) {
+        this.page.set(event.pageIndex);
+        this.size.set(event.pageSize);
+        updateQuery(this.location, { listPage: event.pageIndex ? event.pageIndex + 1 : null, listPageSize: event.pageSize === 25 ? null : event.pageSize });
+    }
+
+    constructor() { this.load(); }
+
+    load() {
+        this.failed.set(false);
+        this.loading.set(true);
+        const error = () => { this.failed.set(true); this.loading.set(false); };
+        this.http.get<{ devices: { device: string }[] }>(this.url).subscribe({
+            error,
+            next: ({ devices }) => {
+                if (!devices.length) { this.loading.set(false); return; }
+                forkJoin(devices.map(d => this.http.get<{ device: string; retired?: string[]; places: Record<string, Place> }>(this.url + '/' + d.device)))
+                    .subscribe({ error, next: snapshots => {
+                        try {
+                            const places = new Map<string, Place>();
+                            const retired = new Set(snapshots.flatMap(s => s.retired ?? []));
+                            snapshots.filter(s => !retired.has(s.device)).forEach(snapshot => {
+                                for (const [id, p] of Object.entries(snapshot.places)) {
+                                    const old = places.get(id);
+                                    if (!old) { places.set(id, { ...p, id }); continue; }
+                                    const [latest, earlier] = old.last >= p.last ? [old, p] : [p, old];
+                                    for (const group of ['dimensions', 'modes'] as const)
+                                        for (const [k, v] of Object.entries(earlier[group]))
+                                            latest[group][k] = (latest[group][k] ?? 0) + v;
+                                    places.set(id, { ...latest, id, time: old.time + p.time, sessions: old.sessions + p.sessions,
+                                        first: Math.min(old.first, p.first), longest: Math.max(old.longest, p.longest),
+                                        stats: { ...earlier.stats, ...latest.stats } });
+                                }
+                            });
+                            this.places.set([...places.values()].sort((a, b) => b.time - a.time));
+                            this.loading.set(false);
+                        } catch { error(); }
+                    } });
+            },
+        });
+    }
+
+    duration(ms: number) {
+        const seconds = Math.floor(ms / 1000);
+        return [Math.floor(seconds / 3600) + 'h', Math.floor(seconds / 60) % 60 + 'm', seconds % 60 + 's']
+            .slice(seconds >= 3600 ? 0 : seconds >= 60 ? 1 : 2).join(' ');
+    }
+}

@@ -1,0 +1,62 @@
+@if (loading()) {
+    <app-loading-spinner [diameter]="36" />
+} @else if (failed()) {
+    <p role="alert">{{ 'Could not load statistics.' | t }}</p>
+    <button mat-stroked-button (click)="load()">{{ 'Try again' | t }}</button>
+} @else if (!places().length) {
+    <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No statistics yet' | t">
+        <p class="empty-description">{{ 'Link your account in' | t }}
+            <a href="https://modrinth.com/mod/statistics-extra" target="_blank" rel="noopener noreferrer">Statistics</a>
+            {{ 'to see your statistics here.' | t }}</p>
+    </app-empty-state>
+} @else if (world(); as w) {
+    <app-statistics-world [place]="w" (back)="close()" />
+} @else {
+    <mat-card appearance="outlined">
+        <mat-card-content class="summary">
+            <div>{{ 'Playtime' | t }}<strong>{{ duration(total()) }}</strong></div>
+            <div>{{ 'Singleplayer' | t }}<strong>{{ duration(solo()) }}</strong></div>
+            <div>{{ 'Multiplayer' | t }}<strong>{{ duration(total() - solo()) }}</strong></div>
+            <div>{{ 'Sessions' | t }}<strong>{{ sessions() }}</strong></div>
+        </mat-card-content>
+    </mat-card>
+    <div class="table-scroll settle-in">
+        <table mat-table [dataSource]="visible()" class="full-width">
+            <ng-container matColumnDef="world">
+                <th mat-header-cell *matHeaderCellDef>{{ 'World' | t }}</th>
+                <td mat-cell *matCellDef="let p">
+                    <span class="world">
+                        <mat-icon [svgIcon]="p.solo ? 'mc:shapes/cube' : 'mc:misc/globe'"
+                            [attr.aria-label]="(p.solo ? 'Singleplayer' : 'Multiplayer') | t"></mat-icon>{{ p.name }}
+                    </span>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="time">
+                <th mat-header-cell *matHeaderCellDef>{{ 'Playtime' | t }}</th>
+                <td mat-cell *matCellDef="let p">{{ duration(p.time) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="sessions">
+                <th mat-header-cell *matHeaderCellDef>{{ 'Sessions' | t }}</th>
+                <td mat-cell *matCellDef="let p">{{ p.sessions }}</td>
+            </ng-container>
+            <ng-container matColumnDef="last">
+                <th mat-header-cell *matHeaderCellDef>{{ 'Last played' | t }}</th>
+                <td mat-cell *matCellDef="let p">{{ p.last | date:'medium' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="open">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let p">
+                    <button mat-icon-button [matTooltip]="'View statistics' | t" (click)="$event.stopPropagation(); open(p)">
+                        <mat-icon svgIcon="mc:arrows/arrow_right"></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" class="world-row" (click)="open(row)"></tr>
+        </table>
+        @if (places().length > 25) {
+            <mat-paginator [length]="places().length" [pageIndex]="page()" [pageSize]="size()"
+                [pageSizeOptions]="sizes" (page)="paginate($event)" />
+        }
+    </div>
+}

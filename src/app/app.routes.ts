@@ -106,6 +106,11 @@ export const routes: Routes = [
             import('./features/viewer/viewer.component').then((m) => m.ViewerComponent),
     },
     {
+        path: 'statistics/authorize/:flowId',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/statistics/authorize.component').then(m => m.StatisticsAuthorizeComponent),
+    },
+    {
         path: 'save-manager/authorize/:flowId',
         canActivate: [authGuard],
         loadComponent: () =>
