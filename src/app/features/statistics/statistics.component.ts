@@ -14,7 +14,7 @@ import { forkJoin } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Place, StatisticsWorldComponent } from './statistics-world.component';
+import { Place, StatisticsWorldComponent, playTime } from './statistics-world.component';
 
 
 @Component({
@@ -30,8 +30,8 @@ export class StatisticsComponent {
     readonly places = signal<Place[]>([]);
     readonly loading = signal(true);
     readonly failed = signal(false);
-    readonly total = computed(() => this.places().reduce((sum, p) => sum + p.time, 0));
-    readonly solo = computed(() => this.places().reduce((sum, p) => sum + (p.solo ? p.time : 0), 0));
+    readonly total = computed(() => this.places().reduce((sum, p) => sum + playTime(p), 0));
+    readonly solo = computed(() => this.places().reduce((sum, p) => sum + (p.solo ? playTime(p) : 0), 0));
     readonly sessions = computed(() => this.places().reduce((sum, p) => sum + p.sessions, 0));
     readonly columns = ['world', 'time', 'sessions', 'last', 'open'];
     readonly opened = signal<string | null>(null);
@@ -97,13 +97,15 @@ export class StatisticsComponent {
                                         stats: { ...earlier.stats, ...latest.stats } });
                                 }
                             });
-                            this.places.set([...places.values()].sort((a, b) => b.time - a.time));
+                            this.places.set([...places.values()].sort((a, b) => playTime(b) - playTime(a)));
                             this.loading.set(false);
                         } catch { error(); }
                     } });
             },
         });
     }
+
+    readonly playTime = playTime;
 
     duration(ms: number) {
         const seconds = Math.floor(ms / 1000);

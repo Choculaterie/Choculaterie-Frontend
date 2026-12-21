@@ -13,6 +13,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
 
+export const PLAY_TIME = 'minecraft.custom:minecraft.play_time';
+
+export function playTime(p: Place): number {
+    const vanilla = p.stats?.[PLAY_TIME]?.raw ?? 0;
+    return vanilla > 0 ? vanilla * 50 : p.time;
+}
+
 export interface Place {
     id: string;
     name: string;
@@ -172,14 +179,17 @@ export class StatisticsWorldComponent {
 
     private activity(p: Place): Row[] {
         const rows: Row[] = [
-            { label: 'Play Time', value: this.duration(p.time), amount: p.time },
-            { label: 'Sessions', value: String(p.sessions), amount: p.sessions },
-            { label: 'Last Session', value: this.duration(p.current ?? 0), amount: p.current ?? 0 },
-            { label: 'Longest Session', value: this.duration(p.longest), amount: p.longest },
-            { label: 'Average Session', value: this.duration(p.time / Math.max(1, p.sessions)), amount: 0 },
-            { label: 'First Played', value: this.date(p.first), amount: p.first },
-            { label: 'Last Played', value: this.date(p.last), amount: p.last },
-            { label: 'Days Played', value: String(Object.keys(p.days ?? {}).length), amount: 0 },
+            { label: 'Play Time', value: this.duration(playTime(p)), amount: playTime(p) },
+            ...(p.sessions > 0 ? [
+                { label: 'Sessions', value: String(p.sessions), amount: p.sessions },
+                { label: 'Last Session', value: this.duration(p.current ?? 0), amount: p.current ?? 0 },
+                { label: 'Longest Session', value: this.duration(p.longest), amount: p.longest },
+                { label: 'Average Session', value: this.duration(p.time / Math.max(1, p.sessions)), amount: 0 },
+            ] : []),
+            ...(p.first > 0 ? [{ label: 'First Played', value: this.date(p.first), amount: p.first }] : []),
+            ...(p.last > 0 ? [{ label: 'Last Played', value: this.date(p.last), amount: p.last }] : []),
+            ...(Object.keys(p.days ?? {}).length > 0
+                ? [{ label: 'Days Played', value: String(Object.keys(p.days ?? {}).length), amount: 0 }] : []),
         ];
         for (const group of [p.dimensions, p.modes])
             for (const [key, time] of Object.entries(group ?? {}))
