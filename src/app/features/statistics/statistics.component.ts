@@ -16,7 +16,7 @@ import { forkJoin } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Place, StatisticsWorldComponent, playTime } from './statistics-world.component';
+import { Place, StatisticsWorldComponent, playTime, sinceStats } from './statistics-world.component';
 
 type Snapshot = { device: string; retired?: string[]; places: Record<string, Place> };
 
@@ -133,7 +133,8 @@ export class StatisticsComponent implements OnInit {
                     stats: { ...earlier.stats, ...latest.stats }, icon: latest.icon ?? earlier.icon,
                     counts: combine(old.counts, p.counts, (a, b) => a + b), highs: combine(old.highs, p.highs, Math.max),
                     lows: combine(old.lows, p.lows, Math.min), met: [...new Set([...(old.met ?? []), ...(p.met ?? [])])],
-                    life: latest.life });
+                    life: latest.life,
+                    statsTime: latest.statsTime == null || latest.statsTime < 0 ? -1 : old.time + p.time - sinceStats(latest) });
             }
         });
         this.places.set([...places.values()].sort((a, b) => playTime(b) - playTime(a)));

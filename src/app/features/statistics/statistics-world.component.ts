@@ -17,7 +17,11 @@ export const PLAY_TIME = 'minecraft.custom:minecraft.play_time';
 
 export function playTime(p: Place): number {
     const vanilla = p.stats?.[PLAY_TIME]?.raw ?? 0;
-    return vanilla > 0 ? vanilla * 50 : p.time;
+    return vanilla > 0 ? vanilla * 50 + sinceStats(p) : p.time;
+}
+
+export function sinceStats(p: Place): number {
+    return p.statsTime == null || p.statsTime < 0 ? 0 : Math.max(0, p.time - p.statsTime);
 }
 
 export interface Place {
@@ -40,6 +44,7 @@ export interface Place {
     lows?: Record<string, number>;
     met?: string[];
     life?: number;
+    statsTime?: number;
 }
 
 
@@ -195,6 +200,7 @@ export class StatisticsWorldComponent {
         const high = (key: string, label: string, unit = '') => { if (highs[key]) add(label, number(highs[key]) + unit, highs[key]); };
 
         add('Play Time', this.duration(playTime(p)), playTime(p));
+        const complete = playTime(p) - p.time < 60_000;
         const afk = counts['afk'] ?? 0;
         if (afk > 0) {
             const active = Math.max(0, playTime(p) - afk);
@@ -209,10 +215,10 @@ export class StatisticsWorldComponent {
         }
         const life = Math.max(highs['longest_life'] ?? 0, p.life ?? 0);
         if (life > 0) add('Longest Life', this.duration(life), life);
-        if (p.first > 0) add('First Played', this.date(p.first), p.first);
+        if (complete && p.first > 0) add('First Played', this.date(p.first), p.first);
         if (p.last > 0) add('Last Played', this.date(p.last), p.last);
         const days = Object.keys(p.days ?? {}).length;
-        if (days > 0) add('Days Played', String(days), 0);
+        if (complete && days > 0) add('Days Played', String(days), 0);
         for (const group of [p.dimensions, p.modes])
             for (const [key, time] of Object.entries(group ?? {}))
                 add(this.pretty(key), this.duration(time), time);
