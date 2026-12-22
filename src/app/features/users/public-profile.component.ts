@@ -262,8 +262,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
         this.location.replaceState(window.location.pathname + (qs ? '?' + qs : ''));
     }
     readonly statsPublic = signal(false);
-    readonly statsAudience = signal<Audience>('nobody');
-    readonly starredAudience = signal<Audience>('nobody');
+    readonly statsAudience = signal<Audience>('everyone');
+    readonly starredAudience = signal<Audience>('everyone');
     readonly audiences: { value: Audience; label: string }[] = [
         { value: 'everyone', label: 'Everyone' },
         { value: 'starred', label: 'Users I starred' },
@@ -276,8 +276,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
 
     private loadPrivacy(username: string): void {
         this.statsPublic.set(false);
-        this.statsAudience.set('nobody');
-        this.starredAudience.set('nobody');
+        this.statsAudience.set('everyone');
+        this.starredAudience.set('everyone');
         if (this.isOwnProfile()) {
             this.http.get<{ statistics: Audience; starred: Audience }>(this.privacyUrl).subscribe({
                 next: res => {
