@@ -38,6 +38,32 @@
     </mat-card>
     }
 
+    @if (giveaway(); as g) {
+    <mat-card appearance="outlined" class="status-card claim-card settle-in">
+        <mat-card-content>
+            <img src="/premium.png" alt="" aria-hidden="true" class="mc-icon premium-icon" draggable="false" />
+            <div>
+                @if (g.claimedByMe) {
+                <strong>{{ 'You already claimed this giveaway.' | t }}</strong>
+                } @else if (g.ended) {
+                <strong>{{ 'This giveaway has ended.' | t }}</strong>
+                } @else if (!g.remaining) {
+                <strong>{{ 'All spots in this giveaway are taken.' | t }}</strong>
+                } @else {
+                <strong>{{ 'Giveaway' | t }}: {{ g.months }} {{ (g.months === 1 ? 'month' : 'months') | t }} {{ 'of Premium' | t }}</strong>
+                <p>{{ 'Spots left' | t }}: {{ g.remaining }} / {{ g.maxClaims }}. {{ 'If you already have Premium, it is added on top.' | t }}</p>
+                }
+            </div>
+            @if (!g.claimedByMe && !g.ended && g.remaining) {
+            <button mat-flat-button color="primary" class="status-action" [disabled]="claiming()" (click)="claimGiveaway()">
+                @if (claiming()) {<img src="loading.gif" alt="" aria-hidden="true" class="btn-loader" />}
+                {{ (isAuthenticated() ? 'Claim' : 'Sign in to claim') | t }}
+            </button>
+            }
+        </mat-card-content>
+    </mat-card>
+    }
+
     @if (waitingGiftLink()) {
     <mat-card appearance="outlined" class="status-card confirming-card settle-in">
         <mat-card-content>

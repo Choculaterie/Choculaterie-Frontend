@@ -297,6 +297,24 @@ async function resolveMeta(urlPath, isCrawler) {
         return { title, metaBlock: buildCardMeta(title, PREMIUM_DESC, PREMIUM_IMAGE, `${SITE_URL}/r/${code}`) };
     }
 
+    const giveawayMatch = urlPath.match(/^\/giveaway\/([A-Za-z0-9]{1,16})\/?$/);
+    if (giveawayMatch) {
+        const code = giveawayMatch[1].toUpperCase();
+        const data = await apiGet(`/api/Billing/giveaway/${code}`);
+        let title = `${SITE_NAME} Premium`;
+        let description = PREMIUM_DESC;
+        if (data) {
+            const over = data.ended || !data.remaining;
+            title = over
+                ? `${SITE_NAME} Premium giveaway (ended)`
+                : `Free ${SITE_NAME} Premium for ${data.months} month${data.months === 1 ? '' : 's'}`;
+            description = over
+                ? 'This giveaway is over.'
+                : `Giveaway for the first ${data.maxClaims === 1 ? 'user' : `${data.maxClaims} users`} to claim it. ${PREMIUM_DESC}`;
+        }
+        return { title, metaBlock: buildCardMeta(title, description, PREMIUM_IMAGE, `${SITE_URL}/giveaway/${code}`) };
+    }
+
     if (/^\/premium\/?$/.test(urlPath)) {
         const title = `${SITE_NAME} Premium`;
         return { title, metaBlock: buildCardMeta(title, PREMIUM_DESC, PREMIUM_IMAGE, `${SITE_URL}/premium`) };

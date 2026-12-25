@@ -40,6 +40,7 @@ const GRANT_LABELS: Record<string, string> = {
     Trial: 'Free trial',
     Referral: 'Referral reward',
     Gift: 'Gift received',
+    Giveaway: 'Giveaway',
     Stripe: 'Paid time',
     Monero: 'Paid time',
 };

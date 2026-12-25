@@ -12,6 +12,7 @@ export const ADMIN_TAB = {
     tags: 10,
     tickets: 11,
     serverLogs: 12,
+    giveaways: 13,
 } as const;
 
 export type AdminTab = (typeof ADMIN_TAB)[keyof typeof ADMIN_TAB];

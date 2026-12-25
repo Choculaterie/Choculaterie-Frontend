@@ -53,6 +53,7 @@ import { UserImgPipe, TicketImgPipe, PromoImgPipe, promotionImageUrl } from '../
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 import { AdminTicketDialogComponent, AdminTicketDialogData, AdminTicketDialogResult } from './admin-ticket-dialog.component';
 import { AdminUserDialogComponent, loadAdminUserDialogData } from './admin-user-dialog.component';
+import { AdminGiveawaysComponent } from './admin-giveaways.component';
 import { Role, ROLE_LABELS, Status, STATUS_LABELS, Visibility, Badge, BADGE_LABELS, BADGE_ICONS, resolveBadge, ADMIN_TAB } from '../../core/enums';
 import { translateText } from '../../core/i18n/translation.store';
 import { ADMIN, DIALOGS, COMMON, PLUGINS } from '../../i18n/labels';
@@ -99,6 +100,7 @@ export interface ServerLogEntryResponse {
         UserImgPipe,
         PromoImgPipe,
         NumberFormatPipe,
+        AdminGiveawaysComponent,
     ],
     templateUrl: './admin.component.html',
     styleUrl: './admin.component.scss',

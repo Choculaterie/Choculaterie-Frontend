@@ -72,6 +72,10 @@ export const routes: Routes = [
         redirectTo: ({ params }) => inject(Router).createUrlTree(['/premium'], { queryParams: { claim: params['code'] } }),
     },
     {
+        path: 'giveaway/:code',
+        redirectTo: ({ params }) => inject(Router).createUrlTree(['/premium'], { queryParams: { giveaway: params['code'] } }),
+    },
+    {
         path: 'premium',
         loadComponent: () =>
             import('./features/premium/premium.component').then((m) => m.PremiumComponent),

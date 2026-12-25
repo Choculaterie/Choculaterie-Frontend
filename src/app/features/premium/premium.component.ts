@@ -11,7 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Location } from '@angular/common';
 import { SessionService } from '../../core/services/session.service';
 import { ToastService } from '../../core/services/toast.service';
-import { BillingService, GiftClaimInfo, GiftLink, MoneroInvoice, MoneroPlan, OwnSubscriptionResponse, PremiumOffers, ReferralInfo } from '../../api/billing';
+import { BillingService, GiftClaimInfo, GiftLink, GiveawayInfo, MoneroInvoice, MoneroPlan, OwnSubscriptionResponse, PremiumOffers, ReferralInfo } from '../../api/billing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { GiftDialogComponent } from './gift-dialog.component';
 import { InviteDialogComponent } from './invite-dialog.component';
@@ -59,6 +59,8 @@ export class PremiumComponent implements OnInit, OnDestroy {
     readonly claimCode = signal<string | null>(null);
     readonly claimInfo = signal<GiftClaimInfo | null>(null);
     readonly claiming = signal(false);
+    readonly giveawayCode = signal<string | null>(null);
+    readonly giveaway = signal<GiveawayInfo | null>(null);
     readonly giftLinkReady = signal<GiftLink | null>(null);
     readonly waitingGiftLink = signal(false);
     readonly ownProfilePath = computed(() => {
@@ -164,6 +166,11 @@ export class PremiumComponent implements OnInit, OnDestroy {
                 next: (c) => this.claimInfo.set(c),
                 error: (err) => this.toast.error(err?.error?.message || 'This gift link does not exist.'),
             });
+        }
+        const giveaway = this.route.snapshot.queryParamMap.get('giveaway');
+        if (giveaway) {
+            this.giveawayCode.set(giveaway.toUpperCase());
+            this.loadGiveaway();
         }
         const giftSession = this.route.snapshot.queryParamMap.get('giftlink');
         if (giftSession && this.isAuthenticated()) {
@@ -422,6 +429,38 @@ export class PremiumComponent implements OnInit, OnDestroy {
         });
     }
 
+    private loadGiveaway(): void {
+        const code = this.giveawayCode();
+        if (!code) return;
+        this.billing.getGiveaway(code).subscribe({
+            next: (g) => this.giveaway.set(g),
+            error: (err) => this.toast.error(err?.error?.message || 'This giveaway does not exist.'),
+        });
+    }
+
+    claimGiveaway(): void {
+        const code = this.giveawayCode();
+        if (!code || !this.requireLogin()) return;
+        this.claiming.set(true);
+        this.billing.claimGiveaway(code).subscribe({
+            next: () => {
+                this.claiming.set(false);
+                this.giveaway.set(null);
+                this.giveawayCode.set(null);
+                this.router.navigate([], { queryParams: { giveaway: null }, queryParamsHandling: 'merge', replaceUrl: true });
+                this.billing.getSubscription().subscribe({ next: (s) => this.subscription.set(s) });
+                this.loadOffers();
+                this.celebrate('stripe');
+                this.toast.success('Enjoy your Premium!');
+            },
+            error: (err) => {
+                this.claiming.set(false);
+                this.toast.error(err?.error?.message || 'Could not claim this giveaway. Please try again.');
+                this.loadGiveaway();
+            },
+        });
+    }
+
     private waitGiftLink(sessionId: string, attemptsLeft: number): void {
         this.waitingGiftLink.set(true);
         this.billing.getGiftForSession(sessionId).subscribe({
@@ -459,7 +498,7 @@ export class PremiumComponent implements OnInit, OnDestroy {
     private requireLogin(): boolean {
         if (this.isAuthenticated()) return true;
         this.checkoutRef?.close();
-        this.router.navigate(['/auth/login'], { queryParams: { returnUrl: '/premium' } });
+        this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.url } });
         return false;
     }
 

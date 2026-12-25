@@ -110,6 +110,31 @@ export interface GiftClaimInfo {
     voided: boolean;
 }
 
+export interface GiveawayInfo {
+    months: number;
+    maxClaims: number;
+    remaining: number;
+    ended: boolean;
+    claimedByMe: boolean;
+}
+
+export interface AdminGiveaway {
+    code: string;
+    link: string;
+    months: number;
+    maxClaims: number;
+    claimCount: number;
+    note: string | null;
+    createdAt: string;
+    endedAt: string | null;
+}
+
+export interface GiveawayClaim {
+    userId: string;
+    userName: string | null;
+    claimedAt: string;
+}
+
 export interface ReferralInfo {
     code: string;
     link: string;
@@ -157,6 +182,26 @@ export class BillingService {
 
     claimGift(code: string): Observable<{ months: number; premiumUntil: string }> {
         return this.http.post<{ months: number; premiumUntil: string }>(`/api/Billing/gift/claim/${encodeURIComponent(code)}`, null);
+    }
+
+    getGiveaway(code: string): Observable<GiveawayInfo> {
+        return this.http.get<GiveawayInfo>(`/api/Billing/giveaway/${encodeURIComponent(code)}`);
+    }
+
+    claimGiveaway(code: string): Observable<{ months: number; premiumUntil: string }> {
+        return this.http.post<{ months: number; premiumUntil: string }>(`/api/Billing/giveaway/${encodeURIComponent(code)}/claim`, null);
+    }
+
+    adminCreateGiveaway(months: number, maxClaims: number, note: string | null): Observable<AdminGiveaway> {
+        return this.http.post<AdminGiveaway>('/api/Admin/giveaways', { months, maxClaims, note });
+    }
+
+    adminGetGiveawayClaims(code: string): Observable<GiveawayClaim[]> {
+        return this.http.get<GiveawayClaim[]>(`/api/Admin/giveaways/${encodeURIComponent(code)}/claims`);
+    }
+
+    adminEndGiveaway(code: string): Observable<AdminGiveaway> {
+        return this.http.post<AdminGiveaway>(`/api/Admin/giveaways/${encodeURIComponent(code)}/end`, null);
     }
 
     searchUsernames(q: string): Observable<string[]> {
