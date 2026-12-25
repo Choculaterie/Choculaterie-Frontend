@@ -310,7 +310,7 @@ async function resolveMeta(urlPath, isCrawler) {
                 : `Free ${SITE_NAME} Premium for ${data.months} month${data.months === 1 ? '' : 's'}`;
             description = over
                 ? 'This giveaway is over.'
-                : `Giveaway for the first ${data.maxClaims === 1 ? 'user' : `${data.maxClaims} users`} to claim it. ${PREMIUM_DESC}`;
+                : `Giveaway for the first ${data.maxClaims === 1 ? 'user' : `${data.maxClaims} users`} to claim it. For users without Premium, with a linked Minecraft account.`;
         }
         return { title, metaBlock: buildCardMeta(title, description, PREMIUM_IMAGE, `${SITE_URL}/giveaway/${code}`) };
     }

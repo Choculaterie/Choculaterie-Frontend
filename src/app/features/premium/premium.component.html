@@ -43,7 +43,7 @@
         <mat-card-content>
             <img src="/premium.png" alt="" aria-hidden="true" class="mc-icon premium-icon" draggable="false" />
             <div>
-                @if (g.claimedByMe) {
+                @if (g.eligibility === 'AlreadyClaimed') {
                 <strong>{{ 'You already claimed this giveaway.' | t }}</strong>
                 } @else if (g.ended) {
                 <strong>{{ 'This giveaway has ended.' | t }}</strong>
@@ -51,10 +51,19 @@
                 <strong>{{ 'All spots in this giveaway are taken.' | t }}</strong>
                 } @else {
                 <strong>{{ 'Giveaway' | t }}: {{ g.months }} {{ (g.months === 1 ? 'month' : 'months') | t }} {{ 'of Premium' | t }}</strong>
-                <p>{{ 'Spots left' | t }}: {{ g.remaining }} / {{ g.maxClaims }}. {{ 'If you already have Premium, it is added on top.' | t }}</p>
+                <p>@if (g.eligibility !== 'AlreadyPremium') {{{ 'Spots left' | t }}: {{ g.remaining }} / {{ g.maxClaims }}.&ngsp;}
+                    @switch (g.eligibility) {
+                    @case ('AlreadyPremium') {{{ 'You already have Premium. Thank you for your support!' | t }}}
+                    @case ('NeedsMinecraftLink') {{{ 'Link your Minecraft account, then come back to claim it.' | t }}}
+                    @case ('MinecraftAccountUsed') {{{ 'Your Minecraft account was already used for this giveaway.' | t }}}
+                    @default {{{ 'For users without Premium, with a linked Minecraft account.' | t }}}
+                    }
+                </p>
                 }
             </div>
-            @if (!g.claimedByMe && !g.ended && g.remaining) {
+            @if (!g.ended && g.remaining && g.eligibility === 'NeedsMinecraftLink') {
+            <a mat-flat-button color="primary" class="status-action" [routerLink]="ownProfilePath()" [queryParams]="{ tab: 3, section: 'minecraft' }">{{ 'Link Minecraft account' | t }}</a>
+            } @else if (!g.ended && g.remaining && (!g.eligibility || g.eligibility === 'Ok')) {
             <button mat-flat-button color="primary" class="status-action" [disabled]="claiming()" (click)="claimGiveaway()">
                 @if (claiming()) {<img src="loading.gif" alt="" aria-hidden="true" class="btn-loader" />}
                 {{ (isAuthenticated() ? 'Claim' : 'Sign in to claim') | t }}

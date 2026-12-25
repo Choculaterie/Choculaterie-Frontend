@@ -4,7 +4,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 interface MessagePart {
     text: string;
     href?: string;
-    giveaway?: boolean;
+    claim?: boolean;
     external?: boolean;
 }
 
@@ -19,7 +19,7 @@ function linkPart(raw: string): MessagePart {
     return {
         text: label.length > MAX_LINK_LENGTH ? `${label.slice(0, MAX_LINK_LENGTH - 1)}…` : label,
         href: url.href,
-        giveaway: !external && /^\/giveaway\/[A-Za-z0-9]+\/?$/.test(url.pathname),
+        claim: !external && /^\/(giveaway|gift)\/[A-Za-z0-9]+\/?$/.test(url.pathname),
         external,
     };
 }
@@ -41,17 +41,17 @@ export function messageParts(message: string): MessagePart[] {
     selector: 'app-live-message-text',
     standalone: true,
     imports: [TPipe],
-    template: `@for (p of parts(); track $index) {@if (p.href) {<a [href]="p.href" [class.giveaway]="p.giveaway" [attr.target]="p.external ? '_blank' : null" [attr.rel]="p.external ? 'noopener noreferrer' : null">{{ p.giveaway ? ('Claim giveaway' | t) : p.text }}</a>} @else {<span>{{ p.text }}</span>}}`,
+    template: `@for (p of parts(); track $index) {@if (p.href) {<a [href]="p.href" [class.claim]="p.claim" [attr.target]="p.external ? '_blank' : null" [attr.rel]="p.external ? 'noopener noreferrer' : null">{{ p.claim ? ('Claim gift' | t) : p.text }}</a>} @else {<span>{{ p.text }}</span>}}`,
     styles: [`
         :host { min-width: 0; overflow-wrap: anywhere; }
         span { white-space: pre-wrap; }
         a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
         a:hover { text-decoration-thickness: 2px; }
-        a.giveaway {
+        a.claim {
             display: inline-block; padding: 0.1rem 0.75rem; border: 1px solid currentColor;
             border-radius: 999px; text-decoration: none; white-space: nowrap;
         }
-        a.giveaway:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+        a.claim:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
     `],
 })
 export class LiveMessageTextComponent {

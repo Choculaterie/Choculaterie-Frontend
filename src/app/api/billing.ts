@@ -110,12 +110,14 @@ export interface GiftClaimInfo {
     voided: boolean;
 }
 
+export type GiveawayEligibility = 'Ok' | 'AlreadyClaimed' | 'AlreadyPremium' | 'NeedsMinecraftLink' | 'MinecraftAccountUsed';
+
 export interface GiveawayInfo {
     months: number;
     maxClaims: number;
     remaining: number;
     ended: boolean;
-    claimedByMe: boolean;
+    eligibility: GiveawayEligibility | null;
 }
 
 export interface AdminGiveaway {
