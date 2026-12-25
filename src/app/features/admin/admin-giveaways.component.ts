@@ -31,7 +31,7 @@ import { PagedList } from './paged-list';
 <mat-card appearance="outlined">
     <mat-card-header><mat-card-title>{{ 'New giveaway link' | t }}</mat-card-title></mat-card-header>
     <mat-card-content>
-        <form [formGroup]="form" (ngSubmit)="create()" class="create-form">
+        <form [formGroup]="form" (ngSubmit)="create()" class="inline-form">
             <mat-form-field appearance="outline" class="number-field">
                 <mat-label>{{ 'Months each' | t }}</mat-label>
                 <input matInput type="number" min="1" max="12" step="1" formControlName="months" />
@@ -56,7 +56,7 @@ import { PagedList } from './paged-list';
 } @else if (!giveaways().length) {
 <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No giveaways' | t" [subtitle]="'Create a link above' | t" />
 } @else {
-<div class="table-scroll">
+<div class="table-scroll settle-in">
     <table mat-table [dataSource]="giveaways()" class="giveaway-table">
         <ng-container matColumnDef="link">
             <th mat-header-cell *matHeaderCellDef>{{ 'Link' | t }}</th>
@@ -67,7 +67,7 @@ import { PagedList } from './paged-list';
                         <mat-icon svgIcon="mc:ui/overlapping_sheets"></mat-icon>
                     </button>
                 </div>
-                @if (g.note) {<div class="muted">{{ g.note }}</div>}
+                @if (g.note) {<div class="muted note">{{ g.note }}</div>}
             </td>
         </ng-container>
         <ng-container matColumnDef="months">
@@ -77,7 +77,7 @@ import { PagedList } from './paged-list';
         <ng-container matColumnDef="claimed">
             <th mat-header-cell *matHeaderCellDef>{{ 'Claimed' | t }}</th>
             <td mat-cell *matCellDef="let g">
-                <button mat-button [disabled]="!g.claimCount" (click)="toggleClaims(g)" [matTooltip]="'Show who claimed' | t">
+                <button mat-button class="claimed-btn" [disabled]="!g.claimCount" (click)="toggleClaims(g)" [matTooltip]="'Show who claimed' | t">
                     {{ g.claimCount }} / {{ g.maxClaims }}
                 </button>
                 @if (openCode() === g.code) {
@@ -115,13 +115,16 @@ import { PagedList } from './paged-list';
 `,
     styles: [`
         :host { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem 0; }
-        .create-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-top: 0.75rem; }
+        mat-card-content { padding: 1rem; }
+        .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
         .number-field { width: 160px; }
         .note-field { flex: 1 1 220px; }
         .table-scroll { width: 100%; overflow-x: auto; }
         .giveaway-table { width: 100%; }
         .link-cell { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
         .muted { color: var(--mat-sys-on-surface-variant); font-size: 0.8rem; }
+        .claimed-btn { margin-left: -12px; min-width: 0; }
+        .note { padding-bottom: 0.6rem; }
         .claims .muted { margin-left: 0.5rem; }
         .claims { margin: 0.25rem 0 0.75rem; padding-left: 1.5rem; max-height: 260px; overflow-y: auto; }
     `],

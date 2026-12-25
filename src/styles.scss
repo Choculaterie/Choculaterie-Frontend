@@ -814,6 +814,10 @@ mat-tab-group[appTabLinks] {
   padding-bottom: var(--mat-form-field-subscript-text-line-height, 20px);
 }
 
+form.inline-form > .mat-mdc-button-base {
+  margin-bottom: var(--mat-form-field-subscript-text-line-height, 20px);
+}
+
 .mat-mdc-form-field-icon-prefix,
 .mat-mdc-form-field-icon-suffix {
   display: flex;
