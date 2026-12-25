@@ -40,7 +40,7 @@ import { FaqService } from '../../api/faq';
 import { SessionService } from '../../core/services/session.service';
 import { ToastService } from '../../core/services/toast.service';
 import { RealtimeService } from '../../core/services/realtime.service';
-import type { AdminUserResponse, AdminSchematicResponse, AdminUserDetailResponse, AdminUserSchematicResponse, LiveMessageResponse, ModMessageResponse, AdminPromotionResponse, PutApiAdminPromotionsIdBody, StorageStatsResponse, UserStorageResponse, AllowedTagResponse, AllowedVersionResponse, TagSuggestionResponse, AdminNotificationResponse, FaqResponse, ContactTicketResponse } from '../../api/generated.schemas';
+import type { AdminUserResponse, AdminSchematicResponse, AdminUserDetailResponse, AdminUserSchematicResponse, LiveMessageResponse, ModMessageResponse, AdminPromotionResponse, PutApiAdminPromotionsIdBody, StorageStatsResponse, UserStorageResponse, AllowedTagResponse, TagSuggestionResponse, AdminNotificationResponse, FaqResponse, ContactTicketResponse } from '../../api/generated.schemas';
 import type { GetApiAdminTicketsParams, GetApiAdminServerLogsParams } from '../../api/generated.schemas';
 import { AdminLogsService } from './services/admin-logs.service';
 import { AdminPlugin, AdminPluginsService } from './services/admin-plugins.service';
@@ -630,7 +630,6 @@ export class AdminComponent implements OnInit, OnDestroy {
             case ADMIN_TAB.plugins: this.loadPlugins(); break;
             case ADMIN_TAB.storage: this.loadStorage(); break;
             case ADMIN_TAB.tags: this.loadTags(); this.loadTagSuggestions(); break;
-            case ADMIN_TAB.versions: this.loadVersions(); break;
             case ADMIN_TAB.faq: this.loadAdminFaqs(); break;
             case ADMIN_TAB.tickets: this.loadTickets(); break;
             case ADMIN_TAB.serverLogs: this.loadServerLogs(); break;
@@ -1631,47 +1630,6 @@ export class AdminComponent implements OnInit, OnDestroy {
         });
     }
 
-    readonly versions = signal<AllowedVersionResponse[]>([]);
-    readonly loadingVersions = signal(true);
-    versionColumns = ['name', 'actions'];
-    versionForm = this.fb.nonNullable.group({
-        name: ['', Validators.required],
-    });
-
-    loadVersions(): void {
-        this.versionsPager.load();
-    }
-
-    createVersion(): void {
-        if (this.versionForm.invalid) return;
-        const val = this.versionForm.getRawValue();
-        this.adminApi.postApiAdminVersions(val).subscribe({
-            next: (v) => {
-                this.versions.update(list => [...list, v]);
-                this.versionForm.reset({ name: '' });
-                this.toast.success(ADMIN.versionCreated);
-            },
-            error: (err) => this.toast.error(err.error?.detail ?? ADMIN.failedToCreateVersion),
-        });
-    }
-
-    deleteVersion(version: AllowedVersionResponse): void {
-        const ref = this.dialog.open(ConfirmDialogComponent, {
-            data: { title: DIALOGS.deleteVersion, message: DIALOGS.deleteVersionMsg(version.name), confirmText: COMMON.delete, warn: true } as ConfirmDialogData,
-        });
-        ref.afterClosed().subscribe((ok) => {
-            if (ok) {
-                this.adminApi.deleteApiAdminVersionsId(version.id as number).subscribe({
-                    next: () => {
-                        this.versions.update(list => list.filter(v => v.id !== version.id));
-                        this.toast.success(ADMIN.versionDeleted);
-                    },
-                    error: (err) => this.toast.error(err.error?.detail ?? ADMIN.failedToDeleteVersion),
-                });
-            }
-        });
-    }
-
     readonly tagSuggestions = signal<TagSuggestionResponse[]>([]);
     readonly loadingTagSuggestions = signal(false);
     readonly editingAcceptId = signal<number | null>(null);
@@ -2013,7 +1971,6 @@ export class AdminComponent implements OnInit, OnDestroy {
     readonly pluginsPager = new PagedList<AdminPlugin>(this.http, '/api/Plugins/paged', this.plugins, this.loadingPlugins);
     readonly tagsPager = new PagedList<AllowedTagResponse>(this.http, '/api/Admin/tags/paged', this.tags, this.loadingTags);
     readonly tagSuggestionsPager = new PagedList<TagSuggestionResponse>(this.http, '/api/Admin/tag-suggestions/paged', this.tagSuggestions, this.loadingTagSuggestions);
-    readonly versionsPager = new PagedList<AllowedVersionResponse>(this.http, '/api/Admin/versions/paged', this.versions, this.loadingVersions);
     readonly faqsPager = new PagedList<FaqResponse>(this.http, '/api/Admin/faq/paged', this.adminFaqs, this.loadingAdminFaqs);
     readonly videosPager = new PagedList<AdminVideoResponse>(this.http, '/api/Videos/admin', this.adminVideos, this.loadingVideos,
         () => ({
@@ -2025,7 +1982,7 @@ export class AdminComponent implements OnInit, OnDestroy {
         () => { this.syncVideoPolling(); this.applyPendingVideoEdit(); });
 
     private readonly registerPagerUrlSync = [this.liveMessagesPager, this.modMessagesPager, this.promotionsPager, this.pluginsPager,
-        this.tagsPager, this.tagSuggestionsPager, this.versionsPager, this.faqsPager, this.videosPager]
+        this.tagsPager, this.tagSuggestionsPager, this.faqsPager, this.videosPager]
         .forEach((p) => (p as PagedList<unknown>).onQuery = () => this.writeListUrl());
 
     private readonly listUrlKeys = ['page', 'pageSize', 'search', 'sort', 'direction', 'visibility', 'status', 'source'];
@@ -2039,7 +1996,6 @@ export class AdminComponent implements OnInit, OnDestroy {
             case ADMIN_TAB.liveMessages: return this.liveMessagesPager as PagedList<unknown>;
             case ADMIN_TAB.modMessages: return this.modMessagesPager as PagedList<unknown>;
             case ADMIN_TAB.faq: return this.faqsPager as PagedList<unknown>;
-            case ADMIN_TAB.versions: return this.versionsPager as PagedList<unknown>;
             case ADMIN_TAB.tags: return this.tagsPager as PagedList<unknown>;
             default: return null;
         }

@@ -2,7 +2,7 @@
 @let t = a.type.toLowerCase();
 <div class="site-banner" [class]="'site-banner--' + t">
   <mat-icon [svgIcon]="t === 'info' ? 'mc:ui/info' : 'mc:ui/warning'"></mat-icon>
-  <span>{{ a.message }}</span>
+  <app-live-message-text [message]="a.message" />
 </div>
 }
 <app-navbar />

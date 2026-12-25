@@ -1119,6 +1119,11 @@
                 }
             </div>
         </mat-tab>
+        <mat-tab [label]="'Giveaways' | t">
+            <ng-template matTabContent>
+                <app-admin-giveaways />
+            </ng-template>
+        </mat-tab>
         <mat-tab [label]="'FAQ' | t">
             <div class="tab-content">
                 <mat-card appearance="outlined" class="form-card">
@@ -1212,61 +1217,6 @@
                 </mat-accordion>
                 <mat-paginator [length]="faqsPager.total()" [pageSize]="faqsPager.pageSize()" [pageIndex]="faqsPager.pageIndex()"
                     [pageSizeOptions]="[25, 50, 100]" (page)="faqsPager.onPage($event)" showFirstLastButtons />
-                }
-            </div>
-        </mat-tab>
-        <mat-tab [label]="'Versions' | t">
-            <div class="tab-content">
-                <mat-card appearance="outlined" class="form-card">
-                    <mat-card-header><mat-card-title>{{ 'Add Version' | t }}</mat-card-title></mat-card-header>
-                    <mat-card-content>
-                        <form [formGroup]="versionForm" (ngSubmit)="createVersion()" class="inline-form">
-                            <mat-form-field appearance="outline" class="flex-grow">
-                                <mat-label>{{ 'Version name' | t }}</mat-label>
-                                <input matInput formControlName="name" placeholder="1.21.4" />
-                            </mat-form-field>
-                            <button mat-flat-button type="submit" [disabled]="versionForm.invalid"><mat-icon svgIcon="mc:math/plus" matButtonIcon></mat-icon> <span>{{ 'Add' | t }}</span></button>
-                        </form>
-                    </mat-card-content>
-                </mat-card>
-
-                <div class="search-col">
-                    <mat-form-field appearance="outline" class="search-field">
-                        <mat-label>{{ 'Filter versions' | t }}</mat-label>
-                        <input matInput [ngModel]="versionsPager.search()" (ngModelChange)="versionsPager.search.set($event)" (keyup.enter)="versionsPager.runSearch()" />
-                        <mat-icon svgIcon="mc:ui/magnifying_glass" matPrefix></mat-icon>
-                    </mat-form-field>
-                    <div class="search-actions">
-                        <button mat-stroked-button (click)="versionsPager.search.set(''); versionsPager.reload()">
-                            <mat-icon svgIcon="mc:letters/X" matButtonIcon></mat-icon> <span>{{ 'Clear' | t }}</span>
-                        </button>
-                    </div>
-                </div>
-                @if (loadingVersions()) {
-                <app-loading-spinner />
-                } @else if (versions().length === 0) {
-                <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No versions' | t" [subtitle]="'Add a version above' | t" />
-                } @else {
-                <div class="table-scroll">
-                <table mat-table [dataSource]="versions()" class="full-width">
-                    <ng-container matColumnDef="name">
-                        <th mat-header-cell *matHeaderCellDef>{{ 'Name' | t }}</th>
-                        <td mat-cell *matCellDef="let v">{{ v.name }}</td>
-                    </ng-container>
-                    <ng-container matColumnDef="actions">
-                        <th mat-header-cell *matHeaderCellDef></th>
-                        <td mat-cell *matCellDef="let v">
-                            <button mat-icon-button color="warn" (click)="deleteVersion(v)" [matTooltip]="'Delete' | t">
-                                <mat-icon svgIcon="mc:ui/trash_can"></mat-icon>
-                            </button>
-                        </td>
-                    </ng-container>
-                    <tr mat-header-row *matHeaderRowDef="versionColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: versionColumns;"></tr>
-                </table>
-                </div>
-                <mat-paginator [length]="versionsPager.total()" [pageSize]="versionsPager.pageSize()" [pageIndex]="versionsPager.pageIndex()"
-                    [pageSizeOptions]="[25, 50, 100]" (page)="versionsPager.onPage($event)" showFirstLastButtons />
                 }
             </div>
         </mat-tab>
@@ -1612,11 +1562,6 @@
                     }
                 </div>
             </div>
-        </mat-tab>
-        <mat-tab [label]="'Giveaways' | t">
-            <ng-template matTabContent>
-                <app-admin-giveaways />
-            </ng-template>
         </mat-tab>
     </mat-tab-group>
 </div>
