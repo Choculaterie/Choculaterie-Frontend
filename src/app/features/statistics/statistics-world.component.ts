@@ -60,14 +60,31 @@ interface Row {
 
 const ITEM_COLUMNS = ['mined', 'broken', 'crafted', 'used', 'picked_up', 'dropped'];
 const MOB_COLUMNS = ['killed', 'killed_by'];
-const ITEM_LABELS = tKeys('Mined', 'Broken', 'Crafted', 'Used', 'Picked Up', 'Dropped');
+const ITEM_LABELS = ['Mined', 'Broken', 'Crafted', 'Used', 'Picked Up', 'Dropped'];
 const MOB_LABELS = tKeys('Killed', 'Killed by');
-tKeys('Overworld', 'The nether', 'The end', 'Survival', 'Creative', 'Adventure', 'Spectator');
-tKeys('Anvil', 'Arrow', 'Bad respawn point', 'Cactus', 'Cramming', 'Dragon breath', 'Drown', 'Dryout', 'Explosion', 'Fall',
-    'Falling block', 'Falling stalactite', 'Fireball', 'Fireworks', 'Fly into wall', 'Freeze', 'Generic', 'Generic kill',
-    'Hot floor', 'In fire', 'In wall', 'Indirect magic', 'Lava', 'Lightning bolt', 'Mace smash', 'Magic', 'Mob', 'On fire',
-    'Out of world', 'Outside border', 'Player', 'Sonic boom', 'Spear', 'Stalagmite', 'Starve', 'Sting', 'Sweet berry bush',
-    'Thorns', 'Thrown', 'Trident', 'Wither', 'Wither skull', 'Ladder', 'Vines');
+const GAME_KEYS: Record<string, string> = {
+    overworld: 'flat_world_preset.minecraft.overworld',
+    the_nether: 'advancements.nether.root.title',
+    the_end: 'biome.minecraft.the_end',
+    survival: 'selectWorld.gameMode.survival',
+    creative: 'selectWorld.gameMode.creative',
+    adventure: 'selectWorld.gameMode.adventure',
+    spectator: 'selectWorld.gameMode.spectator',
+};
+const DEATH_KEYS: Record<string, string> = {
+    'attack.arrow': 'entity.minecraft.arrow',
+    'attack.fireball': 'entity.minecraft.fireball',
+    'attack.indirectMagic': 'death.attack.magic',
+    'attack.mace_smash': 'item.minecraft.mace',
+    'attack.mob': 'stat.mobsButton',
+    'attack.player': 'entity.minecraft.player',
+    'attack.thorns': 'enchantment.minecraft.thorns',
+    'attack.trident': 'item.minecraft.trident',
+    'attack.witherSkull': 'entity.minecraft.wither_skull',
+    'fell.assist': 'death.fell.killer',
+    'fell.finish': 'death.fell.accident.generic',
+};
+tKeys('Spear', 'Thrown');
 
 let namesRequest: Promise<Record<string, string>> | null = null;
 
@@ -85,9 +102,11 @@ export class StatisticsWorldComponent {
     readonly iconUrl = input<string | null>(null);
     readonly zoom = output<string>();
     readonly back = output<void>();
-    readonly tabs = tKeys('Activity', 'General', 'Items', 'Mobs', 'All');
-    readonly itemLabels = ITEM_LABELS;
-    readonly mobLabels = MOB_LABELS;
+    readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
+    readonly tabLabels = computed(() => [translateText('Activity'), this.official('stat.generalButton', 'General'),
+        this.official('stat.itemsButton', 'Items'), this.official('stat.mobsButton', 'Mobs'), translateText('All')]);
+    readonly itemLabels = computed(() => ITEM_LABELS.map((label, i) => this.official(`stat_type.minecraft.${ITEM_COLUMNS[i]}`, label)));
+    readonly mobLabels = computed(() => MOB_LABELS.map(label => translateText(label)));
     readonly itemColumns = ITEM_COLUMNS;
     readonly mobColumns = MOB_COLUMNS;
     readonly sizes = [25, 50, 100];
@@ -143,10 +162,13 @@ export class StatisticsWorldComponent {
     }
 
     private loadNames(): Promise<Record<string, string>> {
-        const names = (file: string) => this.http.get<Record<string, string>>(`/assets/${file}.json`);
-        const source = names('minecraft-names').pipe(catchError(() => of({})));
-        const locale = getLocale().split('-')[0];
-        return firstValueFrom(locale === SOURCE_LOCALE ? source : names(`minecraft-names.${locale}`).pipe(catchError(() => source)));
+        const names = (url: string) => this.http.get<Record<string, string>>(url);
+        const locale = getLocale();
+        const saved = locale === SOURCE_LOCALE ? 'minecraft-names' : `minecraft-names.${locale.split('-')[0]}`;
+        return firstValueFrom(names(`/api/Translations/minecraft/${locale}`).pipe(
+            catchError(() => names(`/assets/${saved}.json`)),
+            catchError(() => names('/assets/minecraft-names.json')),
+            catchError(() => of({}))));
     }
 
     selectTab(index: number) {
@@ -200,6 +222,14 @@ export class StatisticsWorldComponent {
         return this.pretty(id);
     }
 
+    private official(key: string, label: string) {
+        return getLocale() === SOURCE_LOCALE ? label : this.pretty(this.names()[key] ?? label);
+    }
+
+    private game(id: string) {
+        return this.official(GAME_KEYS[id] ?? '', this.pretty(id));
+    }
+
     private pretty(id: string) {
         const text = id.replaceAll('_', ' ');
         return text.charAt(0).toUpperCase() + text.slice(1);
@@ -212,9 +242,16 @@ export class StatisticsWorldComponent {
     }
 
     private cause(key: string) {
-        const words = key.replace(/^(attack|fell)\.(accident\.)?/, '').replace(/(?<=.)\.(player|item)(\.item)?$/, '')
-            .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\./g, ' ').toLowerCase();
-        return this.pretty(words);
+        const names = this.names();
+        const player = names['entity.minecraft.player'] ?? '';
+        const base = key.replace(/(?<=\..+)\.(player|item)(\.item)?$/, '');
+        const text = names[DEATH_KEYS[base] ?? `death.${base}`]
+            ?.replace('%1$s', (_, at: number, all: string) => !at || all.slice(0, at).toLowerCase().includes(player.toLowerCase()) ? '' : player)
+            .replace('%2$s', base === 'attack.badRespawnPoint.message' ? `[${names['death.attack.badRespawnPoint.link']}]` : '%2$s')
+            .replace(/\s+/g, ' ').trim();
+        if (text && !text.includes('%')) return text.charAt(0).toUpperCase() + text.slice(1);
+        return translateText(this.pretty(base.replace(/^(attack|fell)\.(accident\.)?/, '')
+            .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[._]/g, ' ').toLowerCase()));
     }
 
     private activity(p: Place): Row[] {
@@ -247,11 +284,11 @@ export class StatisticsWorldComponent {
         if (complete && days > 0) add(translateText('Days Played'), String(days), 0);
         for (const group of [p.dimensions, p.modes])
             for (const [key, time] of Object.entries(group ?? {}))
-                add(translateText(this.pretty(key)), this.duration(time), time);
+                add(this.game(key), this.duration(time), time);
 
         for (const [key, v] of Object.entries(counts))
             if (key.startsWith('distance.'))
-                add(`${translateText('Distance')} · ${translateText(this.pretty(key.slice('distance.'.length)))}`, `${number(Math.floor(v / 100))} ${translateText('blocks')}`, v);
+                add(`${translateText('Distance')} · ${this.game(key.slice('distance.'.length))}`, `${number(Math.floor(v / 100))} ${translateText('blocks')}`, v);
         high('farthest', translateText('Farthest From 0 0'), ' ' + translateText('blocks'));
         if (highs['y_max'] !== undefined) add(translateText('Highest Y'), number(highs['y_max']), highs['y_max']);
         if (lows['y_min'] !== undefined) add(translateText('Lowest Y'), number(lows['y_min']), lows['y_min']);
@@ -262,12 +299,16 @@ export class StatisticsWorldComponent {
         high('total_placed', translateText('Blocks Placed'));
         high('total_mined', translateText('Blocks Mined'));
         high('total_crafted', translateText('Items Crafted'));
-        high('advancements', translateText('Advancements'));
+        high('advancements', this.official('gui.advancements', 'Advancements'));
         high('xp_level', translateText('Highest XP Level'));
 
-        for (const [key, v] of Object.entries(counts))
-            if (key.startsWith('deaths.'))
-                add(`${translateText('Deaths')} · ${translateText(this.cause(key.slice('deaths.'.length)))}`, number(v), v);
+        const deaths = new Map<string, number>();
+        for (const [key, v] of Object.entries(counts)) {
+            if (!key.startsWith('deaths.')) continue;
+            const cause = this.cause(key.slice('deaths.'.length));
+            deaths.set(cause, (deaths.get(cause) ?? 0) + v);
+        }
+        for (const [cause, v] of deaths) add(`${translateText('Deaths')} · ${cause}`, number(v), v);
 
         count('chat', translateText('Chat Messages'));
         count('private_messages', translateText('Private Messages'));
@@ -295,7 +336,7 @@ export class StatisticsWorldComponent {
             const target = mob ? this.name(['entity.minecraft.'], parts.id)
                 : this.name(parts.kind === 'mined' ? ['block.minecraft.', 'item.minecraft.'] : ['item.minecraft.', 'block.minecraft.'], parts.id);
             const at = [...ITEM_COLUMNS, ...MOB_COLUMNS].indexOf(parts.kind);
-            const kind = translateText([...ITEM_LABELS, ...MOB_LABELS][at] ?? this.pretty(parts.kind));
+            const kind = [...this.itemLabels(), ...this.mobLabels()][at] ?? this.pretty(parts.kind);
             rows.push({ label: `${kind} · ${target}`, value: counter.formatted, amount: counter.raw });
         }
         return rows;

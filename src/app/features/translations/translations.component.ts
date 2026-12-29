@@ -1425,12 +1425,19 @@ export class TranslationsComponent implements OnInit {
                     return;
                 }
                 this.http
-                    .post<{ added: number; updated: number; deactivated: number; total: number }>(
+                    .post<{
+                        added: number; updated: number; deactivated: number; total: number;
+                        minecraft?: { version: string; updated: string[]; missing: string[] } | null;
+                    }>(
                         '/api/Translations/admin/sync-catalog', catalog)
                     .subscribe({
                         next: (r) => {
                             this.syncResult.set(
-                                $localize`Synced ${r.total} strings: ${r.added} new, ${r.updated} updated, ${r.deactivated} retired.`);
+                                $localize`Synced ${r.total} strings: ${r.added} new, ${r.updated} updated, ${r.deactivated} retired.`
+                                + (r.minecraft ? ' ' + $localize`Minecraft ${r.minecraft.version} names updated for ${r.minecraft.updated.length} languages.` : ''));
+                            if (!r.minecraft) this.toast.error($localize`Could not update the Minecraft names.`);
+                            else if (r.minecraft.missing.length)
+                                this.toast.error($localize`Minecraft has no translation for: ${r.minecraft.missing.join(', ')}`);
                             this.syncing.set(false);
                             this.loadLocales();
                         },
