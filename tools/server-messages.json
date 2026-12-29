@@ -1100,26 +1100,6 @@
   "source": "server-messages/MoneroPayment"
  },
  {
-  "text": "Monero invoice ${Id} (${Months} month(s))",
-  "source": "server-messages/MoneroPayment"
- },
- {
-  "text": "Free trial",
-  "source": "server-messages/PremiumOffers"
- },
- {
-  "text": "Gift link of ${Months} month(s)",
-  "source": "server-messages/PremiumOffers"
- },
- {
-  "text": "Giveaway ${code}, ${Months} month(s)",
-  "source": "server-messages/PremiumOffers"
- },
- {
-  "text": "Referral reward for ${buyerId}",
-  "source": "server-messages/PremiumOffers"
- },
- {
   "text": "${buyerName} bought Premium with your referral code. You got 1 free month of Premium!",
   "source": "server-messages/PremiumOffers"
  },

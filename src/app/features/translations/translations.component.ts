@@ -84,6 +84,14 @@ function slugify(value: string): string {
 }
 
 const SAMPLES: [RegExp, string][] = [
+    [/\bmax\b/i, '10'],
+    [/^(payer|buyer) name$|^submitter$/i, 'Choculat'],
+    [/^(total|original size)$/i, '12'],
+    [/^second number$/i, '4'],
+    [/^what$/i, 'Link'],
+    [/^question$/i, 'How do I upload?'],
+    [/^message$/i, 'unexpected character'],
+    [/^unknown$/i, 'sidebar'],
     [/email|mail/i, 'player@example.com'],
     [/^max|maximum|limit|allowed$/i, '10'],
     [/current|used|have/i, '9'],
@@ -178,6 +186,8 @@ const EXPANSIONS: Record<string, string> = {
     deps: 'dependencies', dep: 'dependency', ver: 'version', num: 'number',
     qty: 'quantity', msg: 'message', desc: 'description', pct: 'percent',
     img: 'image', usr: 'user', auth: 'author', cnt: 'count',
+    seconds: 'number', minutes: 'number', hours: 'number', days: 'number', months: 'number', years: 'number',
+    n: 'number', count: 'number', length: 'number', length2: 'second number',
 };
 
 function describeExpr(expr: string): string {
