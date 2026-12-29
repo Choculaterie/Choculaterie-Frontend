@@ -22,7 +22,7 @@
         <mat-card-content>
             <mat-icon svgIcon="mc:ui/warning" class="state-icon state-icon--warn"></mat-icon>
             <h2>{{ 'Something went wrong' | t }}</h2>
-            <p>{{ errorMsg() }}</p>
+            <p>{{ errorMsg() | t }}</p>
             <button mat-stroked-button routerLink="/">{{ 'Go home' | t }}</button>
         </mat-card-content>
     </mat-card>
@@ -93,7 +93,7 @@
                 @if (showManualKey()) {
                 <div class="key-row">
                     <span class="key-value mc-font">{{ approveResult()!.saveKey }}</span>
-                    <button mat-icon-button (click)="copyKey()" [matTooltip]="copiedKey() ? 'Copied!' : 'Copy'">
+                    <button mat-icon-button (click)="copyKey()" [matTooltip]="(copiedKey() ? 'Copied!' : 'Copy') | t">
                         <mat-icon [svgIcon]="copiedKey() ? 'mc:ui/check' : 'mc:ui/overlapping_sheets'"></mat-icon>
                     </button>
                 </div>

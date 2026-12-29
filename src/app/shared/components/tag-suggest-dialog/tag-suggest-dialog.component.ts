@@ -24,7 +24,7 @@ import { ToastService } from '../../../core/services/toast.service';
     template: `
         <h2 mat-dialog-title>{{ 'Propose a new tag' | t }}</h2>
         <mat-dialog-content>
-            <p class="dialog-hint">{{ 'Suggest a tag you\'d like to see added. An admin will review it before it becomes available.' | t }}</p>
+            <p class="dialog-hint">{{ "Suggest a tag you'd like to see added. An admin will review it before it becomes available." | t }}</p>
             <mat-form-field appearance="outline" class="full-width">
                 <mat-label>{{ 'Tag name' | t }}</mat-label>
                 <input matInput [formControl]="nameCtrl" [placeholder]="'e.g. oak log' | t"

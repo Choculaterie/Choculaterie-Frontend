@@ -1,3 +1,4 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -5,9 +6,9 @@ import { ThemeService } from '../../../core/services/theme.service';
 @Component({
   selector: 'app-theme-toggle',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [TPipe, MatIconModule],
   template: `
-    <button class="theme-toggle" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+    <button class="theme-toggle" (click)="theme.toggle()" [attr.aria-label]="(theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode') | t">
       <mat-icon [svgIcon]="theme.isDark() ? 'mc:weather/sun' : 'mc:weather/moon'"></mat-icon>
     </button>
   `,

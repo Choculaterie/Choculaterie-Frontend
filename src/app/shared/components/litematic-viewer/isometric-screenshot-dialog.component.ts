@@ -68,7 +68,7 @@ export interface IsometricScreenshotData {
             @if (error()) {
             <div class="error-overlay">
                 <mat-icon svgIcon="mc:ui/warning"></mat-icon>
-                <p>{{ error() }}</p>
+                <p>{{ error() | t }}</p>
             </div>
             }
             <canvas #previewCanvas class="render-canvas"

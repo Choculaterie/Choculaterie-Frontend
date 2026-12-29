@@ -13,7 +13,7 @@
             @if (!loading() && error()) {
             <div class="overlay error-overlay">
                 <mat-icon svgIcon="mc:ui/warning"></mat-icon>
-                <p>{{ error() }}</p>
+                <p>{{ error() | t }}</p>
             </div>
             }
             <canvas #skinCanvas class="skin-canvas"></canvas>

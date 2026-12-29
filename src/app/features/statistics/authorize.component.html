@@ -50,7 +50,7 @@
                 @if (showManualKey()) {
                 <div class="key-row">
                     <span class="key-value mc-font">{{ statisticsKey() }}</span>
-                    <button mat-icon-button (click)="copyKey()" [matTooltip]="copiedKey() ? 'Copied!' : 'Copy'">
+                    <button mat-icon-button (click)="copyKey()" [matTooltip]="(copiedKey() ? 'Copied!' : 'Copy') | t">
                         <mat-icon [svgIcon]="copiedKey() ? 'mc:ui/check' : 'mc:ui/overlapping_sheets'"></mat-icon>
                     </button>
                 </div>

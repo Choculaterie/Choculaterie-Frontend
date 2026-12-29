@@ -19,7 +19,7 @@ export class ToastService {
             return this.snackBar._openedSnackBarRef as unknown as MatSnackBarRef<TextOnlySnackBar>;
         }
         const duration = options?.duration ?? 5000;
-        const action = options?.onUndo ? 'Undo' : 'Dismiss';
+        const action = options?.onUndo ? translateText('Undo') : translateText('Dismiss');
         const ref = this.snackBar.open(message, action, {
             duration,
             panelClass: ['toast-success'],
@@ -45,7 +45,7 @@ export class ToastService {
 
     error(message: string, duration = 5000): MatSnackBarRef<TextOnlySnackBar> {
         message = this.t(message);
-        const ref = this.snackBar.open(message, 'Copy', {
+        const ref = this.snackBar.open(message, translateText('Copy'), {
             duration,
             panelClass: ['toast-error'],
             horizontalPosition: 'start',
@@ -59,7 +59,7 @@ export class ToastService {
 
     info(message: string, duration = 3000): MatSnackBarRef<TextOnlySnackBar> {
         message = this.t(message);
-        const ref = this.snackBar.open(message, 'Dismiss', {
+        const ref = this.snackBar.open(message, translateText('Dismiss'), {
             duration,
             panelClass: ['toast-info'],
             horizontalPosition: 'start',
@@ -74,7 +74,7 @@ export class ToastService {
         if (this._spamRef) return;
         this._spamRef = this.snackBar.open(
             $localize`Didn't receive it? Check your spam folder.`,
-            'Dismiss',
+            translateText('Dismiss'),
             {
                 duration: 0,
                 panelClass: ['toast-info'],

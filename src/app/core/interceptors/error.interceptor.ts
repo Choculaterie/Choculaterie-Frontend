@@ -23,6 +23,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => error);
             }
 
+            const body = error.error;
+            if (body && typeof body === 'object' && !(body instanceof Blob) && !body.detail) {
+                const text = body.message ?? body.error;
+                if (typeof text === 'string') body.detail = text;
+            }
+
             const msg = error.error?.detail ?? error.error?.title ?? error.message;
 
             switch (error.status) {

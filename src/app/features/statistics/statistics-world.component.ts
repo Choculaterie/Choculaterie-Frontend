@@ -10,7 +10,10 @@ import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { catchError, firstValueFrom, of } from 'rxjs';
+import { getLocale, SOURCE_LOCALE } from '../../core/i18n/locale';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { tKeys, translateText } from '../../core/i18n/translation.store';
 import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
 
 export const PLAY_TIME = 'minecraft.custom:minecraft.play_time';
@@ -57,6 +60,15 @@ interface Row {
 
 const ITEM_COLUMNS = ['mined', 'broken', 'crafted', 'used', 'picked_up', 'dropped'];
 const MOB_COLUMNS = ['killed', 'killed_by'];
+const ITEM_LABELS = tKeys('Mined', 'Broken', 'Crafted', 'Used', 'Picked Up', 'Dropped');
+const MOB_LABELS = tKeys('Killed', 'Killed by');
+tKeys('Overworld', 'The nether', 'The end', 'Survival', 'Creative', 'Adventure', 'Spectator');
+tKeys('Anvil', 'Arrow', 'Bad respawn point', 'Cactus', 'Cramming', 'Dragon breath', 'Drown', 'Dryout', 'Explosion', 'Fall',
+    'Falling block', 'Falling stalactite', 'Fireball', 'Fireworks', 'Fly into wall', 'Freeze', 'Generic', 'Generic kill',
+    'Hot floor', 'In fire', 'In wall', 'Indirect magic', 'Lava', 'Lightning bolt', 'Mace smash', 'Magic', 'Mob', 'On fire',
+    'Out of world', 'Outside border', 'Player', 'Sonic boom', 'Spear', 'Stalagmite', 'Starve', 'Sting', 'Sweet berry bush',
+    'Thorns', 'Thrown', 'Trident', 'Wither', 'Wither skull', 'Ladder', 'Vines');
+
 let namesRequest: Promise<Record<string, string>> | null = null;
 
 @Component({
@@ -73,7 +85,9 @@ export class StatisticsWorldComponent {
     readonly iconUrl = input<string | null>(null);
     readonly zoom = output<string>();
     readonly back = output<void>();
-    readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
+    readonly tabs = tKeys('Activity', 'General', 'Items', 'Mobs', 'All');
+    readonly itemLabels = ITEM_LABELS;
+    readonly mobLabels = MOB_LABELS;
     readonly itemColumns = ITEM_COLUMNS;
     readonly mobColumns = MOB_COLUMNS;
     readonly sizes = [25, 50, 100];
@@ -124,9 +138,15 @@ export class StatisticsWorldComponent {
     }
 
     constructor() {
-        namesRequest ??= new Promise(resolve => this.http.get<Record<string, string>>('/assets/minecraft-names.json')
-            .subscribe({ next: resolve, error: () => resolve({}) }));
+        namesRequest ??= this.loadNames();
         namesRequest.then(names => this.names.set(names));
+    }
+
+    private loadNames(): Promise<Record<string, string>> {
+        const names = (file: string) => this.http.get<Record<string, string>>(`/assets/${file}.json`);
+        const source = names('minecraft-names').pipe(catchError(() => of({})));
+        const locale = getLocale().split('-')[0];
+        return firstValueFrom(locale === SOURCE_LOCALE ? source : names(`minecraft-names.${locale}`).pipe(catchError(() => source)));
     }
 
     selectTab(index: number) {
@@ -191,6 +211,12 @@ export class StatisticsWorldComponent {
         return { kind: key.slice(0, at).replace('minecraft.', ''), id: key.slice(at + 1).replace('minecraft.', '') };
     }
 
+    private cause(key: string) {
+        const words = key.replace(/^(attack|fell)\.(accident\.)?/, '').replace(/(?<=.)\.(player|item)(\.item)?$/, '')
+            .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\./g, ' ').toLowerCase();
+        return this.pretty(words);
+    }
+
     private activity(p: Place): Row[] {
         const rows: Row[] = [];
         const counts = p.counts ?? {}, highs = p.highs ?? {}, lows = p.lows ?? {};
@@ -199,59 +225,59 @@ export class StatisticsWorldComponent {
         const count = (key: string, label: string) => { if (counts[key]) add(label, number(counts[key]), counts[key]); };
         const high = (key: string, label: string, unit = '') => { if (highs[key]) add(label, number(highs[key]) + unit, highs[key]); };
 
-        add('Play Time', this.duration(playTime(p)), playTime(p));
+        add(translateText('Play Time'), this.duration(playTime(p)), playTime(p));
         const complete = playTime(p) - p.time < 60_000;
         const afk = counts['afk'] ?? 0;
         if (afk > 0) {
             const active = Math.max(0, playTime(p) - afk);
-            add('Active Time', this.duration(active), active);
-            add('AFK Time', this.duration(afk), afk);
+            add(translateText('Active Time'), this.duration(active), active);
+            add(translateText('AFK Time'), this.duration(afk), afk);
         }
         if (p.sessions > 0) {
-            add('Sessions', String(p.sessions), p.sessions);
-            add('Longest Session', this.duration(p.longest), p.longest);
-            add('Last Session', this.duration(p.current ?? 0), p.current ?? 0);
-            add('Average Session', this.duration(p.time / Math.max(1, p.sessions)), 0);
+            add(translateText('Sessions'), String(p.sessions), p.sessions);
+            add(translateText('Longest Session'), this.duration(p.longest), p.longest);
+            add(translateText('Last Session'), this.duration(p.current ?? 0), p.current ?? 0);
+            add(translateText('Average Session'), this.duration(p.time / Math.max(1, p.sessions)), 0);
         }
         const life = Math.max(highs['longest_life'] ?? 0, p.life ?? 0);
-        if (life > 0) add('Longest Life', this.duration(life), life);
-        if (complete && p.first > 0) add('First Played', this.date(p.first), p.first);
-        if (p.last > 0) add('Last Played', this.date(p.last), p.last);
+        if (life > 0) add(translateText('Longest Life'), this.duration(life), life);
+        if (complete && p.first > 0) add(translateText('First Played'), this.date(p.first), p.first);
+        if (p.last > 0) add(translateText('Last Played'), this.date(p.last), p.last);
         const days = Object.keys(p.days ?? {}).length;
-        if (complete && days > 0) add('Days Played', String(days), 0);
+        if (complete && days > 0) add(translateText('Days Played'), String(days), 0);
         for (const group of [p.dimensions, p.modes])
             for (const [key, time] of Object.entries(group ?? {}))
-                add(this.pretty(key), this.duration(time), time);
+                add(translateText(this.pretty(key)), this.duration(time), time);
 
         for (const [key, v] of Object.entries(counts))
             if (key.startsWith('distance.'))
-                add(`Distance · ${this.pretty(key.slice('distance.'.length))}`, `${number(Math.floor(v / 100))} blocks`, v);
-        high('farthest', 'Farthest From 0 0', ' blocks');
-        if (highs['y_max'] !== undefined) add('Highest Y', number(highs['y_max']), highs['y_max']);
-        if (lows['y_min'] !== undefined) add('Lowest Y', number(lows['y_min']), lows['y_min']);
-        count('dimension_changes', 'Dimension Changes');
-        high('elytra_distance', 'Longest Elytra Flight', ' blocks');
-        if (highs['elytra_speed']) add('Fastest Elytra Speed', `${(highs['elytra_speed'] / 10).toFixed(1)} blocks/s`, highs['elytra_speed']);
+                add(`${translateText('Distance')} · ${translateText(this.pretty(key.slice('distance.'.length)))}`, `${number(Math.floor(v / 100))} ${translateText('blocks')}`, v);
+        high('farthest', translateText('Farthest From 0 0'), ' ' + translateText('blocks'));
+        if (highs['y_max'] !== undefined) add(translateText('Highest Y'), number(highs['y_max']), highs['y_max']);
+        if (lows['y_min'] !== undefined) add(translateText('Lowest Y'), number(lows['y_min']), lows['y_min']);
+        count('dimension_changes', translateText('Dimension Changes'));
+        high('elytra_distance', translateText('Longest Elytra Flight'), ' ' + translateText('blocks'));
+        if (highs['elytra_speed']) add(translateText('Fastest Elytra Speed'), `${(highs['elytra_speed'] / 10).toFixed(1)} ${translateText('blocks/s')}`, highs['elytra_speed']);
 
-        high('total_placed', 'Blocks Placed');
-        high('total_mined', 'Blocks Mined');
-        high('total_crafted', 'Items Crafted');
-        high('advancements', 'Advancements');
-        high('xp_level', 'Highest XP Level');
+        high('total_placed', translateText('Blocks Placed'));
+        high('total_mined', translateText('Blocks Mined'));
+        high('total_crafted', translateText('Items Crafted'));
+        high('advancements', translateText('Advancements'));
+        high('xp_level', translateText('Highest XP Level'));
 
         for (const [key, v] of Object.entries(counts))
             if (key.startsWith('deaths.'))
-                add(`Deaths · ${this.pretty(key.slice('deaths.'.length).replace(/^(attack|fell)\./, '').replace(/\./g, ' '))}`, number(v), v);
+                add(`${translateText('Deaths')} · ${translateText(this.cause(key.slice('deaths.'.length)))}`, number(v), v);
 
-        count('chat', 'Chat Messages');
-        count('private_messages', 'Private Messages');
-        count('commands', 'Commands');
-        if (p.met?.length) add('Players Met', number(p.met.length), p.met.length);
-        count('signs', 'Signs Edited');
-        count('books', 'Books Written');
-        count('screenshots', 'Screenshots');
-        count('clicks.left', 'Left Clicks');
-        count('clicks.right', 'Right Clicks');
+        count('chat', translateText('Chat Messages'));
+        count('private_messages', translateText('Private Messages'));
+        count('commands', translateText('Commands'));
+        if (p.met?.length) add(translateText('Players Met'), number(p.met.length), p.met.length);
+        count('signs', translateText('Signs Edited'));
+        count('books', translateText('Books Written'));
+        count('screenshots', translateText('Screenshots'));
+        count('clicks.left', translateText('Left Clicks'));
+        count('clicks.right', translateText('Right Clicks'));
         return rows;
     }
 
@@ -268,7 +294,9 @@ export class StatisticsWorldComponent {
             const mob = parts.kind === 'killed' || parts.kind === 'killed_by';
             const target = mob ? this.name(['entity.minecraft.'], parts.id)
                 : this.name(parts.kind === 'mined' ? ['block.minecraft.', 'item.minecraft.'] : ['item.minecraft.', 'block.minecraft.'], parts.id);
-            rows.push({ label: `${this.pretty(parts.kind)} · ${target}`, value: counter.formatted, amount: counter.raw });
+            const at = [...ITEM_COLUMNS, ...MOB_COLUMNS].indexOf(parts.kind);
+            const kind = translateText([...ITEM_LABELS, ...MOB_LABELS][at] ?? this.pretty(parts.kind));
+            rows.push({ label: `${kind} · ${target}`, value: counter.formatted, amount: counter.raw });
         }
         return rows;
     }
@@ -296,6 +324,6 @@ export class StatisticsWorldComponent {
     }
 
     private date(ms: number) {
-        return new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+        return new Date(ms).toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
     }
 }

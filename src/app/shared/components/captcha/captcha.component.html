@@ -15,13 +15,13 @@
         </div>
         } @else if (phase() === 'error') {
         <div class="captcha-error">
-            <span>{{ errorMsg() }}</span>
+            <span>{{ errorMsg() | t }}</span>
             <button mat-stroked-button (click)="onCheckboxClick()">
                 <mat-icon svgIcon="mc:arrows/reload" matButtonIcon></mat-icon> <span>{{ 'Retry' | t }}</span>
             </button>
         </div>
         } @else if (phase() === 'challenge') {
-        <p class="captcha-instructions">{{ instructions() }}</p>
+        <p class="captcha-instructions">{{ instructions() | t }}</p>
         <canvas #canvas [width]="canvasWidth" [height]="canvasHeight" (mousedown)="onPointerDown($event)"
             (mousemove)="onPointerMove($event)" (mouseup)="onPointerUp($event)" (mouseleave)="onPointerUp($event)"
             (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)" (touchend)="onTouchEnd($event)"

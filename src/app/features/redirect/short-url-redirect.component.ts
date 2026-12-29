@@ -57,7 +57,7 @@ import { LitematicViewerComponent, type LitematicViewerData } from '../../shared
         } @else if (state() === 'error') {
             <div class="state-overlay">
                 <mat-icon svgIcon="mc:ui/warning"></mat-icon>
-                <span>{{ errorMsg() }}</span>
+                <span>{{ errorMsg() | t }}</span>
             </div>
         } @else if (state() === 'viewing') {
             <div class="viewer-wrap" #viewerHost></div>

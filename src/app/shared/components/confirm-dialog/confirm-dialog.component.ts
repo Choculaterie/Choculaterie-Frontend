@@ -1,3 +1,4 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, inject } from '@angular/core';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,23 +16,23 @@ export interface ConfirmDialogData {
 @Component({
     selector: 'app-confirm-dialog',
     standalone: true,
-    imports: [MatDialogModule, MatButtonModule, MatIconModule],
+    imports: [TPipe, MatDialogModule, MatButtonModule, MatIconModule],
     template: `
-        <h2 mat-dialog-title>{{ data.title }}</h2>
+        <h2 mat-dialog-title>{{ data.title | t }}</h2>
         <mat-dialog-content>
-            <p>{{ data.message }}</p>
+            <p>{{ data.message | t }}</p>
             @if (data.bullets?.length) {
             <ul class="confirm-bullets">
                 @for (b of data.bullets; track $index) {
-                <li>{{ b }}</li>
+                <li>{{ b | t }}</li>
                 }
             </ul>
             }
         </mat-dialog-content>
         <mat-dialog-actions align="end">
-            <button mat-stroked-button [mat-dialog-close]="false">{{ data.cancelText || 'Cancel' }}</button>
+            <button mat-stroked-button [mat-dialog-close]="false">{{ (data.cancelText || 'Cancel') | t }}</button>
             <button mat-flat-button [color]="data.warn ? 'warn' : 'primary'" [mat-dialog-close]="true">
-                {{ data.confirmText || 'Confirm' }}
+                {{ (data.confirmText || 'Confirm') | t }}
             </button>
         </mat-dialog-actions>
     `,

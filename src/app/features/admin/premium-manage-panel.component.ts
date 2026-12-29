@@ -1,3 +1,4 @@
+import { tKey } from '../../core/i18n/translation.store';
 import { Component, OnInit, inject, input, output, signal, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
@@ -204,7 +205,7 @@ export class PremiumManagePanelComponent implements OnInit {
             const reason = g.source === 'Referral' ? null : g.reason;
             out.push({
                 when: g.createdAt,
-                kind: GRANT_LABELS[g.source] ?? 'Granted',
+                kind: GRANT_LABELS[g.source] ?? tKey('Granted'),
                 source: g.source,
                 amount: `+${g.days} days`,
                 description: reason,
@@ -216,7 +217,7 @@ export class PremiumManagePanelComponent implements OnInit {
             if (g.revokedAt) {
                 out.push({
                     when: g.revokedAt,
-                    kind: 'Revoked',
+                    kind: tKey('Revoked'),
                     source: g.source,
                     amount: `-${g.days} days`,
                     description: reason,

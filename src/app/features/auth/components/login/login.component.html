@@ -12,7 +12,7 @@
       @if (errorMsg()) {
       <div class="error-banner">
         <mat-icon svgIcon="mc:ui/warning"></mat-icon>
-        {{ errorMsg() }}
+        {{ errorMsg() | t }}
       </div>
       }
 

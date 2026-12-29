@@ -1,0 +1,1146 @@
+[
+ {
+  "text": "User not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Invalid badge value.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Months must be between 1 and 1200.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Grant not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Grant already revoked.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Payment-backed grants cannot be revoked by an admin.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Unknown outcome.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Months must be between 1 and ${GiveawayMaxMonths}.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Users must be between 1 and ${GiveawayMaxClaims}.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "The note can be at most 100 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Giveaway not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Status must be between 1 and 20 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Schematic not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Message must be between 1 and 2000 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Type must be between 1 and 50 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Live message not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "A promotion with this key already exists.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Promotion not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Image must be 15 MB or smaller.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "That file is not a supported image.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Failed to upload image.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Key must be between 1 and 100 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Key may only contain letters, digits, '-' and '_'.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Title must be between 1 and 100 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Link must be an http(s) URL of at most 500 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Kicker must not exceed 100 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Description must not exceed 500 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Image alt text must not exceed 200 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Button text must not exceed 50 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Unknown placement '${unknown}'.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Mod message not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag name must be 1–30 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag already exists.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Locale is required.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag name must be 30 characters or fewer.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "FAQ entry not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Question or answer is too long.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Version name must be 1–20 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Version already exists.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Version not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag suggestion not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Tag '${finalName}' already exists.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Notification not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Question must be between 1 and 300 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Answer must be between 1 and 2000 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Ticket not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Reply must be between 1 and 2000 characters.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Reply to your ticket \"${title}\"",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Log entry not found.",
+  "source": "server-messages/Admin"
+ },
+ {
+  "text": "Captcha verification failed.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Invalid username/email or password.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "This account has been banned.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Account suspended until ${SuspensionEndDate}.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "New IP detected. A verification code has been sent to your email.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Invalid request.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Invalid or expired code.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Invalid or expired refresh token.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Token not found or already revoked.",
+  "source": "server-messages/Auth"
+ },
+ {
+  "text": "Unknown plan.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "No active Stripe subscription.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "No subscription to resume.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "That subscription is not scheduled to cancel.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Crypto checkout is temporarily unavailable. Please try again shortly.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This gift link does not exist.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This gift link is no longer valid.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This gift link was already claimed.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This giveaway does not exist.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "You already claimed this giveaway.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "All spots in this giveaway are taken.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This giveaway is only for users without Premium.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Link your Minecraft account first to claim this giveaway.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This Minecraft account was already used for this giveaway.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This giveaway has ended.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This referral code does not exist.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "You cannot use your own referral code.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Referral codes only work on your first Premium purchase.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Link your Minecraft account first to start your free trial.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "You already have Premium.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "This Minecraft account already had Premium, so it cannot get another free trial.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Unknown gift length.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "No user found with that username.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "You cannot gift Premium to yourself. Buy it from the plans above instead.",
+  "source": "server-messages/Billing"
+ },
+ {
+  "text": "Title must be between 1 and 150 characters.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Description must be between 1 and 5000 characters.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Contact field must not exceed 200 characters.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "You may attach a maximum of 5 images.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Captcha is required for anonymous submissions.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Invalid captcha positions format.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "New contact ticket \"${Title}\" from ${submitter}",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Ticket submitted successfully.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "Too many messages. Please wait a few minutes.",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "New reply on ticket \"${Title}\" from ${submitter}",
+  "source": "server-messages/Contact"
+ },
+ {
+  "text": "This schematic has been removed.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "You do not have permission to access this file.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "Signing is only available for schematics and ticket paths.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "Invalid or expired file token.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "This file belongs to a removed schematic.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "Authentication required to access this file.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "Authentication required to access ticket images.",
+  "source": "server-messages/Files"
+ },
+ {
+  "text": "Minecraft account is already linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Please join mc.choculaterie.com and type /link \"code\" in chat.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Code and MinecraftUUID are required.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "MinecraftUUID must not exceed 36 characters.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "MinecraftUsername must not exceed 50 characters.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Invalid or expired link code.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "This Minecraft account is already linked to another user.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Code, MinecraftUUID, and MinecraftUsername are required.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Already linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "This Minecraft account is already linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Code already used or expired.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Code is required.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Minecraft account is not linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Discord account is already linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Please use the /link command in the Discord server with this code.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Code, DiscordId, and DiscordUsername are required.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "DiscordId must not exceed 50 characters.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "DiscordUsername must not exceed 100 characters.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "This Discord account is already linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Not linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Discord account is not linked.",
+  "source": "server-messages/Linking"
+ },
+ {
+  "text": "Mod not found.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Mod version must not exceed 50 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Description must not exceed 5000 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Game version must not exceed 5000 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Platform must not exceed 50 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Dependencies must not exceed 500 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Failed to upload file.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Title must not exceed 100 characters.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "No file available for this mod.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "File not found on server.",
+  "source": "server-messages/Mods"
+ },
+ {
+  "text": "Endpoint parameter is required.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Invalid endpoint. Only Mojang API URLs are allowed.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Failed to fetch from Mojang API.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Resource not found.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "An error occurred while proxying the request.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Username is required.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Minecraft player not found.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Failed to resolve UUID from Mojang.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Could not determine UUID.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Minecraft profile not found.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Failed to fetch profile from Mojang.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "An error occurred while fetching the Minecraft profile.",
+  "source": "server-messages/MojangProxy"
+ },
+ {
+  "text": "Invalid or expired verification code.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "Password must be at least 8 characters long.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "Password must contain at least one uppercase letter.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "Password must contain at least one lowercase letter.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "Password must contain at least one digit.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "Password must contain at least one special character.",
+  "source": "server-messages/PasswordReset"
+ },
+ {
+  "text": "No files uploaded.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "File is empty or larger than 256KB.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Upload to storage failed.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Invalid plugin id.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Plugin not found.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Could not move the plugin to the trash.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Could not remove the plugin.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Nothing to restore for this plugin.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Could not restore the plugin.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Invalid JSON: ${Message}",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Manifest must be a JSON object.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Manifest must declare \"format\": 1.",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Invalid host entry: ${value}",
+  "source": "server-messages/Plugins"
+ },
+ {
+  "text": "Passwords do not match.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Username must be between 3 and 15 characters.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Enter a valid email address.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Username is already taken.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Email is already in use.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "We couldn't send an email to this address. Check it and try again.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "A verification code has been sent to your email.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Password must be at least 6 characters long.",
+  "source": "server-messages/Register"
+ },
+ {
+  "text": "Save not found.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Link expired.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Save has no readable version.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Restoring older versions needs premium.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Version has no readable files.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Invalid password.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Authorization request not found, expired, or already used.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Not found.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Already used.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Join mc.choculaterie.com and type /link <code> in chat.",
+  "source": "server-messages/SaveManager"
+ },
+ {
+  "text": "Name must be between 3 and 50 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Description must not exceed 2000 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Author name must not exceed 100 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "MediaFire link must not exceed 500 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "YouTube link must not exceed 500 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Schematic type must not exceed 50 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Visibility must not exceed 20 characters.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "At least one picture is required.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "At least one litematic file is required.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxPicturesPerSchematic} pictures allowed.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxFilesPerSchematic} litematic files allowed.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Each picture must be under ${MaxFileSizeMb} MB.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Each litematic file must be under ${MaxFileSizeMb} MB.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxVersionsCount} versions allowed.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Invalid versions: ${invalidVersions}",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxTagsCount} tags allowed.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Invalid tags: ${invalidTags}",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "${authorName} posted \"${schemName}\"",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Schematic created.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxPicturesPerSchematic} pictures allowed. You have ${currentPicCount} and are adding ${count}.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Maximum ${MaxFilesPerSchematic} litematic files allowed. You have ${currentFileCount} and are adding ${count}.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Schematic \"${Name}\" was deleted by ${UserName}",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Schematic forked.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "No downloadable files.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "File not found.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "File not found on storage.",
+  "source": "server-messages/Schematics"
+ },
+ {
+  "text": "Key name must be between 1 and 100 characters.",
+  "source": "server-messages/SecurityKeys"
+ },
+ {
+  "text": "Session expired or invalid.",
+  "source": "server-messages/SecurityKeys"
+ },
+ {
+  "text": "No security keys registered.",
+  "source": "server-messages/SecurityKeys"
+ },
+ {
+  "text": "Security key not recognized.",
+  "source": "server-messages/SecurityKeys"
+ },
+ {
+  "text": "Security key not found.",
+  "source": "server-messages/SecurityKeys"
+ },
+ {
+  "text": "Short URL not found.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "LongUrl is required.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "LongUrl must not exceed 2000 characters.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "ScreenshotPath must not exceed 500 characters.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "LongUrl must be an http(s) link to this site.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "No file provided.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "Screenshot is too large.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "Screenshot must be a PNG.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "Failed to store screenshot.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "Litematic not found.",
+  "source": "server-messages/ShortUrl"
+ },
+ {
+  "text": "${payerName} gifted you ${months} months of Premium!",
+  "source": "server-messages/StripeWebhook"
+ },
+ {
+  "text": "${payerName} gifted you 1 month of Premium!",
+  "source": "server-messages/StripeWebhook"
+ },
+ {
+  "text": "Tag name must be between 1 and 30 characters.",
+  "source": "server-messages/Tags"
+ },
+ {
+  "text": "This tag already exists.",
+  "source": "server-messages/Tags"
+ },
+ {
+  "text": "This tag has already been suggested and is pending review.",
+  "source": "server-messages/Tags"
+ },
+ {
+  "text": "New tag suggestion \"${name}\" by ${userName}",
+  "source": "server-messages/Tags"
+ },
+ {
+  "text": "Tag suggestion submitted for review.",
+  "source": "server-messages/Tags"
+ },
+ {
+  "text": "Unsupported locale",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Not a translator for this language.",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Unknown string",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Translation service unavailable",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Name is required",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "That language already exists",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Translation cannot be empty",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Translation too long",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "You need the Translator badge for this language.",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Translation is missing placeholders: ${missing}",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "No keys supplied",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Unknown group",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Unknown tag",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Question is too long.",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Answer is too long.",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Unknown FAQ entry",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "Unknown content id",
+  "source": "server-messages/Translations"
+ },
+ {
+  "text": "A new email address is required.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Your account has no email address on file. Please contact support.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "A verification code has been sent to your new email.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "New email is required.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Email is already in use by another account.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "No Discord account linked.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "A valid email address is required.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Bio must not exceed 500 characters.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "File is empty.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Profile picture must be under ${MaxProfilePictureSizeMb} MB.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Only JPEG, PNG, and WebP images are allowed.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Failed to upload profile picture.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Cover image must be under ${MaxProfilePictureSizeMb} MB.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Only JPEG, PNG, GIF, or WebP images are allowed.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Failed to upload cover image.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Maximum 10 social links allowed.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Each platform name must be between 1 and 30 characters.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Each URL must be between 1 and 500 characters.",
+  "source": "server-messages/Users"
+ },
+ {
+  "text": "Video not found.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Title must be between 1 and 200 characters.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "The file is empty.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Visibility must be Public, Unlisted or Private.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Upload already finished.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Expected a chunk at offset ${length}.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "More data than the declared file size.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Upload incomplete (${length} of ${OriginalSize} bytes).",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "No image sent.",
+  "source": "server-messages/Videos"
+ },
+ {
+  "text": "Drag the colored shapes onto their matching gray cutouts.",
+  "source": "server-messages/Captcha"
+ },
+ {
+  "text": "Could not fetch the current XMR price.",
+  "source": "server-messages/MoneroPayment"
+ },
+ {
+  "text": "Quoted an impossible amount.",
+  "source": "server-messages/MoneroPayment"
+ },
+ {
+  "text": "Monero invoice ${Id} (${Months} month(s))",
+  "source": "server-messages/MoneroPayment"
+ },
+ {
+  "text": "Free trial",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "Gift link of ${Months} month(s)",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "Giveaway ${code}, ${Months} month(s)",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "Referral reward for ${buyerId}",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "${buyerName} bought Premium with your referral code. You got 1 free month of Premium!",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "Thank you for supporting Choculaterie! You are one of the first 100 supporters and got the Supporter badge.",
+  "source": "server-messages/PremiumOffers"
+ },
+ {
+  "text": "Your Premium trial ends in ${days} days. Keep auto sync and version history from the Premium page.",
+  "source": "server-messages/TrialReminder"
+ },
+ {
+  "text": "Your Premium trial ends in 1 day. Keep auto sync and version history from the Premium page.",
+  "source": "server-messages/TrialReminder"
+ },
+ {
+  "text": "Your Premium trial has ended. Your worlds are safe and stay in your account. You can get Premium anytime from the Premium page.",
+  "source": "server-messages/TrialReminder"
+ },
+ {
+  "text": "Cannot like yourself.",
+  "source": "server-messages/User"
+ }
+]

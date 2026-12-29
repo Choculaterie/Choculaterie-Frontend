@@ -22,9 +22,9 @@ export interface PasswordDialogData {
         '[matPrefix] { margin-right: 8px; }',
     ],
     template: `
-        <h2 mat-dialog-title>{{ data.title }}</h2>
+        <h2 mat-dialog-title>{{ data.title | t }}</h2>
         <mat-dialog-content>
-            <p>{{ data.message }}</p>
+            <p>{{ data.message | t }}</p>
             <mat-form-field appearance="outline" style="width: 100%; margin-top: 0.5rem;">
                 <mat-label>{{ 'Password' | t }}</mat-label>
                 <input matInput type="password" [(ngModel)]="password" (keyup.enter)="submit()"
@@ -32,15 +32,15 @@ export interface PasswordDialogData {
                 <mat-icon svgIcon="mc:ui/lock" matPrefix style="margin-right: 8px;"></mat-icon>
             </mat-form-field>
             @if (error()) {
-            <p style="color: var(--mat-sys-error); font-size: 0.85rem; margin-top: -0.5rem;">{{ error() }}</p>
+            <p style="color: var(--mat-sys-error); font-size: 0.85rem; margin-top: -0.5rem;">{{ error() | t }}</p>
             }
         </mat-dialog-content>
         <mat-dialog-actions align="end">
             <button mat-stroked-button [mat-dialog-close]="null" [disabled]="loading()">
-                {{ data.cancelText || 'Cancel' }}
+                {{ (data.cancelText || 'Cancel') | t }}
             </button>
             <button mat-flat-button (click)="submit()" [disabled]="!password || loading()">
-                @if (loading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { {{ data.confirmText || 'Confirm' }} }
+                @if (loading()) { <img src="loading.gif" alt="" class="btn-loading-gif" /> } @else { {{ (data.confirmText || 'Confirm') | t }} }
             </button>
         </mat-dialog-actions>
     `,

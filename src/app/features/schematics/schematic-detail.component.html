@@ -30,7 +30,7 @@
         </div>
     </div>
     } @else if (error()) {
-    <div class="error-banner"><mat-icon svgIcon="mc:ui/warning"></mat-icon> {{ error()
+    <div class="error-banner"><mat-icon svgIcon="mc:ui/warning"></mat-icon> {{ error() | t
         }}</div>
     } @else if (schematic()) {
     @let s = schematic()!;

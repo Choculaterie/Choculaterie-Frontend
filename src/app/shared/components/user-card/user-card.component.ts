@@ -1,3 +1,4 @@
+import { translateText } from '../../../core/i18n/translation.store';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -28,7 +29,7 @@ import { SkeletonImgComponent } from '../skeleton-img/skeleton-img.component';
                 <div class="user-name-row">
                     <span class="user-name">{{ user().username }}</span>
                     @if (memberYears() !== null) {
-                        <span class="year-badge" [matTooltip]="memberYears() === 0 ? 'Joined this year' : 'Member for ' + memberYears() + (memberYears() === 1 ? ' year' : ' years')">{{ memberYears() === 0 ? '&lt;1' : memberYears() }}</span>
+                        <span class="year-badge" [matTooltip]="memberText()">{{ memberYears() === 0 ? '&lt;1' : memberYears() }}</span>
                     }
                 </div>
                 <div class="user-links">
@@ -99,6 +100,12 @@ import { SkeletonImgComponent } from '../skeleton-img/skeleton-img.component';
 })
 export class UserCardComponent {
     user = input.required<PublicUserListItemResponse | UserListItemResponse>();
+
+    memberText(): string {
+        const years = this.memberYears();
+        if (years === 0) return translateText('Joined this year');
+        return years === 1 ? translateText('Member for 1 year') : translateText(`Member for ${years} years`);
+    }
 
     memberYears = computed(() => {
         const regDate = (this.user() as any).registrationDate;

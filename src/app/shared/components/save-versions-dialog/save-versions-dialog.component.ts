@@ -26,7 +26,7 @@ export interface SaveVersionsDialogData {
             @if (loading()) {
             <app-loading-spinner [message]="'Loading versions…' | t" />
             } @else if (error()) {
-            <p class="versions-error">{{ error() }}</p>
+            <p class="versions-error">{{ error() | t }}</p>
             } @else {
             <p class="versions-intro"><strong>{{ data.worldName }}</strong></p>
             <p class="versions-intro">{{ 'Pick the backup you want to download.' | t }}</p>

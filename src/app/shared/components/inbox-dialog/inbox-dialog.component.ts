@@ -1,3 +1,5 @@
+import { getLocale } from '../../../core/i18n/locale';
+import { translateText } from '../../../core/i18n/translation.store';
 import { Component, inject, computed } from '@angular/core';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Router } from '@angular/router';
@@ -55,11 +57,11 @@ import { MatIconModule } from '@angular/material/icon';
     <div class="inbox-item" [class.inbox-unread]="!n.isRead" (click)="openNotification(n)">
         <mat-icon svgIcon="mc:ui/info" class="inbox-type-icon" style="--icon-size: 36px;  left: -3px;"></mat-icon>
         <div class="inbox-text">
-            <span class="inbox-msg">{{ n.message }}</span>
+            <span class="inbox-msg">{{ n.message | t }}</span>
             <span class="inbox-time">{{ formatTime(n.createdAt) }}</span>
         </div>
         <button mat-icon-button class="inbox-action-btn check-icon-btn" [class.check-gray]="!n.isRead"
-            (click)="toggleRead(n, $event)" [matTooltip]="n.isRead ? 'Mark unread' : 'Mark read'" [style.filter]="theme.isDark() ? 'none' : 'invert(1)'">
+            (click)="toggleRead(n, $event)" [matTooltip]="(n.isRead ? 'Mark unread' : 'Mark read') | t" [style.filter]="theme.isDark() ? 'none' : 'invert(1)'">
             <mat-icon svgIcon="mc:ui/check"></mat-icon>
         </button>
         <button mat-icon-button class="inbox-action-btn inbox-delete-btn" (click)="deleteNotification(n, $event)"
@@ -302,10 +304,12 @@ export class InboxDialogComponent {
             const d = new Date(iso);
             const now = new Date();
             const diff = now.getTime() - d.getTime();
-            if (diff < 60_000) return 'just now';
-            if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
-            if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
-            return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            if (diff < 60_000) return translateText('just now');
+            const minutes = Math.floor(diff / 60_000);
+            const hours = Math.floor(diff / 3_600_000);
+            if (diff < 3_600_000) return translateText(`${minutes}m ago`);
+            if (diff < 86_400_000) return translateText(`${hours}h ago`);
+            return d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
         } catch { return ''; }
     }
 }

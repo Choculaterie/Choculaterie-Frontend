@@ -1,3 +1,4 @@
+import { tKey } from '../../core/i18n/translation.store';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -153,8 +154,8 @@ export class AdminGiveawaysComponent implements OnInit {
     }
 
     status(g: AdminGiveaway): string {
-        if (g.endedAt) return 'Ended';
-        return g.claimCount >= g.maxClaims ? 'All claimed' : 'Active';
+        if (g.endedAt) return tKey('Ended');
+        return g.claimCount >= g.maxClaims ? tKey('All claimed') : tKey('Active');
     }
 
     create(): void {

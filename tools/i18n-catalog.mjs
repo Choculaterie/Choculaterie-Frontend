@@ -1,12 +1,63 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import ts from 'typescript';
+import { readServerMessages } from './i18n-server-messages.mjs';
 
 export const CATALOG_ASSET = 'public/assets/i18n-messages.json';
 
 function decodeXml(v) {
     return v.replace(/&quot;/g, '"').replace(/&apos;/g, "'")
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+const TEXT_CALLS = /(^|\.)(translateText|tKeys?|confirmThen)$|toast\.(success|error|info)$|\.(error|errorMsg)\.set$/;
+const DIALOG_TEXTS = new Set(['title', 'message', 'confirmText', 'cancelText', 'bullets']);
+
+function scanScriptStrings(file, src, found) {
+    const source = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
+    const add = (text) => {
+        if (/[A-Za-z]{2}/.test(text) && !text.startsWith('/') && !found.has(text)) found.set(text, file);
+    };
+    const template = (node) => {
+        const names = [];
+        let text = node.head.text;
+        for (const span of node.templateSpans) {
+            const base = span.expression.getText().match(/^[\w.]+$/)?.[0].split('.').pop() ?? 'value';
+            let name = base;
+            for (let i = 2; names.includes(name); i++) name = base + i;
+            names.push(name);
+            text += `\${${name}}${span.literal.text}`;
+        }
+        if (/[A-Za-z]{3}/.test(text.replace(/\$\{\w+\}/g, ''))) add(text);
+    };
+    const collect = (node) => {
+        if (ts.isStringLiteralLike(node)) add(node.text);
+        else if (ts.isTemplateExpression(node)) template(node);
+        else if (ts.isConditionalExpression(node)) { collect(node.whenTrue); collect(node.whenFalse); }
+        else if (ts.isBinaryExpression(node)) {
+            if (/^(\?\?|\|\|)$/.test(node.operatorToken.getText())) { collect(node.left); collect(node.right); }
+        }
+        else if (ts.isParenthesizedExpression(node)) collect(node.expression);
+        else if (ts.isArrayLiteralExpression(node)) node.elements.forEach(collect);
+    };
+    const visit = (node) => {
+        if (ts.isCallExpression(node) && TEXT_CALLS.test(node.expression.getText())) node.arguments.forEach(collect);
+        if (ts.isVariableDeclaration(node) && /^(?!LEGAL).*_LABELS$/.test(node.name.getText()) && node.initializer
+            && ts.isObjectLiteralExpression(node.initializer)) {
+            for (const p of node.initializer.properties) if (ts.isPropertyAssignment(p)) collect(p.initializer);
+        }
+        if (ts.isObjectLiteralExpression(node)) {
+            const props = new Map(node.properties.filter(ts.isPropertyAssignment).map((p) => [p.name.getText(), p.initializer]));
+            const dialog = props.has('title') && (props.has('message') || props.has('files'));
+            const option = props.has('value') && props.has('label');
+            for (const [name, value] of props) {
+                if ((dialog && DIALOG_TEXTS.has(name)) || (option && name === 'label')) collect(value);
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(source);
 }
 
 function scanPipeStrings(dir = 'src', found = new Map()) {
@@ -39,6 +90,7 @@ function scanPipeStrings(dir = 'src', found = new Map()) {
             const text = m[1].replace(/\\"/g, '"');
             if (text.trim()) found.set(text, full);
         }
+        if (full.endsWith('.ts')) scanScriptStrings(full, src, found);
     }
     return found;
 }
@@ -87,6 +139,8 @@ export function buildCatalog() {
             if (m[1].trim()) scanned.set(m[1], labelsFile);
         }
     }
+
+    for (const { text, source } of readServerMessages()) if (!scanned.has(text)) scanned.set(text, source);
 
     const pipeKeys = [...scanned].map(([text, file]) => ({
         id: pipeId(text),

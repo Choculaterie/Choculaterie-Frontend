@@ -11,7 +11,7 @@
         </div>
     </div>
     } @else if (error()) {
-    <div class="error-banner"><mat-icon svgIcon="mc:ui/warning"></mat-icon> {{ error()
+    <div class="error-banner"><mat-icon svgIcon="mc:ui/warning"></mat-icon> {{ error() | t
         }}</div>
     } @else if (displayProfile(); as p) {
 
@@ -243,7 +243,7 @@
                 } @else {
                 @if (likedUsers().length === 0) {
                 <app-empty-state icon="/icons/ui/question_mark!.svg" [title]="'No starred users' | t"
-                    [subtitle]="isOwnProfile() ? 'Star other users to see them here.' : ''" />
+                    [subtitle]="(isOwnProfile() ? 'Star other users to see them here.' : '') | t" />
                 } @else {
                 <div class="user-grid">
                     @for (u of likedUsers(); track u.id) {

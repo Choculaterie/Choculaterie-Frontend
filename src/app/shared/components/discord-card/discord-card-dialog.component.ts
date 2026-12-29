@@ -49,7 +49,7 @@ interface DiscordCardResponse {
             @if (loading()) {
             <app-loading-spinner />
             } @else if (error()) {
-            <p class="dc-error">{{ error() }}</p>
+            <p class="dc-error">{{ error() | t }}</p>
             } @else if (card(); as c) {
             <div class="dc-body">
                 @if (c.avatarUrl) {

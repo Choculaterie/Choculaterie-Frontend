@@ -17,7 +17,7 @@ export interface DownloadPickerData {
     standalone: true,
     imports: [TPipe, MatDialogModule, MatButtonModule, MatIconModule, MatListModule, MatDividerModule],
     template: `
-        <h2 mat-dialog-title>{{ data.title }}</h2>
+        <h2 mat-dialog-title>{{ data.title | t }}</h2>
         <mat-dialog-content>
             <mat-nav-list>
                 @for (file of data.files; track file.id; let i = $index) {
