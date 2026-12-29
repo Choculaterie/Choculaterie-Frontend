@@ -1,0 +1,58 @@
+<div mat-dialog-content class="thread" #thread>
+    @for (m of entries(); track m.key) {
+    <div class="message" [class.mine]="m.mine">
+        @if (m.avatar) {
+        <button type="button" class="avatar" (click)="zoomAvatar(m.avatar)" [attr.aria-label]="'Enlarge picture' | t">
+            <img [src]="m.avatar | userImg" alt="" />
+        </button>
+        } @else {
+        <span class="avatar placeholder"><mat-icon svgIcon="mc:people/guy"></mat-icon></span>
+        }
+        <div class="message-main">
+            <div class="message-meta">
+                @if (staffView() && !m.isStaff && ticket().userId) {
+                <button type="button" class="author" (click)="submitterClick.emit()">{{ m.username }}</button>
+                } @else {
+                <span class="author">{{ m.username ?? ((m.isStaff ? 'Staff' : 'Anonymous') | t) }}</span>
+                }
+                <span class="time">{{ m.createdAt | date:'MMM d, h:mm a' }}</span>
+            </div>
+            <div class="bubble">
+                <p>{{ m.body }}</p>
+                @if (m.contact) {
+                <div class="contact">
+                    <mat-icon svgIcon="mc:communication/mail"></mat-icon>
+                    <span>{{ m.contact }}</span>
+                </div>
+                }
+                @if (m.images.length) {
+                <div class="images">
+                    @for (path of m.images; track path) {
+                    <button type="button" (click)="zoom(m.images, $index)" [attr.aria-label]="'Enlarge picture' | t">
+                        <img [src]="path | ticketImg" alt="" />
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+</div>
+
+<div mat-dialog-actions class="composer">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <textarea matInput cdkTextareaAutosize cdkAutosizeMinRows="1" cdkAutosizeMaxRows="6" maxlength="2000"
+            [placeholder]="'Write a message' | t" [attr.aria-label]="'Write a message' | t"
+            [ngModel]="draft()" (ngModelChange)="draft.set($event)" [readonly]="sending()"
+            (keydown.enter)="onEnter($event)"></textarea>
+    </mat-form-field>
+    <button mat-icon-button type="button" class="send-btn" [disabled]="!canSend()" (click)="submit()"
+        [matTooltip]="'Send' | t" [attr.aria-label]="'Send' | t">
+        @if (sending()) {
+        <img src="loading.gif" alt="" class="btn-loading-gif" />
+        } @else {
+        <mat-icon svgIcon="mc:communication/send"></mat-icon>
+        }
+    </button>
+</div>

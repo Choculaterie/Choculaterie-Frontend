@@ -10,7 +10,7 @@ import { AdminService } from '../../../api/admin';
 import { NotificationsService } from '../../../api/notifications';
 import { ThemeService } from '../../../core/services/theme.service';
 import { SessionService } from '../../../core/services/session.service';
-import { TicketReplyViewDialogComponent } from '../ticket-reply-view-dialog/ticket-reply-view-dialog.component';
+import { TicketDialogComponent, type TicketDialogData } from '../ticket-dialog/ticket-dialog.component';
 import { ADMIN_TAB } from '../../../core/enums';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -215,13 +215,14 @@ export class InboxDialogComponent {
 
         if (n.type === 'ticket_reply') {
             this.dialogRef.close();
-            this.dialog.open(TicketReplyViewDialogComponent, {
-                width: '480px',
+            this.dialog.open(TicketDialogComponent, {
+                width: '620px',
                 maxWidth: '95vw',
+                maxHeight: '90vh',
                 data: {
-                    title: String(data['title'] ?? data['Title'] ?? 'Ticket reply'),
-                    reply: String(data['reply'] ?? data['Reply'] ?? n.message),
-                },
+                    ticketId: Number(data['ticketId'] ?? data['TicketId']),
+                    title: String(data['title'] ?? data['Title'] ?? n.message),
+                } as TicketDialogData,
             });
             return;
         }

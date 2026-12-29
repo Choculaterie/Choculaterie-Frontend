@@ -60,6 +60,11 @@ export class SessionService {
 
     setProfile(profile: OwnProfileResponse): void {
         this._profile.set(profile);
+        const user = this._user();
+        if (!user || user.username !== profile.username || user.filePath === profile.filePath) return;
+        const updated = { ...user, filePath: profile.filePath };
+        localStorage.setItem(USER_KEY, JSON.stringify(updated));
+        this._user.set(updated);
     }
 
     getToken(): string | null {

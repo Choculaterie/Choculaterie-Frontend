@@ -57,9 +57,10 @@
         <div class="gallery-main">
             @if (selectedImage()
             < s.pictures.length) { <div class="gallery-main-inner"
-                (click)="imageFit.set(imageFit() === 'cover' ? 'contain' : 'cover')">
+                role="button" tabindex="0" [attr.aria-label]="'Enlarge picture' | t"
+                (click)="zoomPicture()" (keydown.enter)="zoomPicture()">
                 <app-skeleton-img [src]="s.pictures[selectedImage()].filePath | schematicImg" [alt]="s.name"
-                    height="500px" [objectFit]="imageFit()" borderRadius="12px" />
+                    height="100%" objectFit="contain" borderRadius="12px" />
         </div>
         } @else if (hasVideo) {
         <iframe class="video-embed" [src]="youtubeEmbedUrl()" frameborder="0" allowfullscreen

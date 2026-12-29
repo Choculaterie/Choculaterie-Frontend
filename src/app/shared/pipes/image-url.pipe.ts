@@ -18,6 +18,12 @@ export function userImageUrl(filePath: string | null | undefined): string {
     return `${environment.apiBasePath}/images/users/${encodePathSegments(relative)}`;
 }
 
+export function ticketImageUrl(filePath: string | null | undefined): string {
+    if (!filePath) return '';
+    if (filePath.startsWith('http')) return filePath;
+    return `${environment.apiBasePath}/images/tickets/${encodePathSegments(filePath)}`;
+}
+
 export function promotionImageUrl(path: string | null | undefined): string {
     if (!path) return '';
     if (path.startsWith('http') || path.startsWith('/')) return path;
@@ -57,8 +63,6 @@ export class ModFilePipe implements PipeTransform {
 @Pipe({ name: 'ticketImg', standalone: true })
 export class TicketImgPipe implements PipeTransform {
     transform(filePath: string | null | undefined): string {
-        if (!filePath) return '';
-        if (filePath.startsWith('http')) return filePath;
-        return `${environment.apiBasePath}/images/tickets/${encodePathSegments(filePath)}`;
+        return ticketImageUrl(filePath);
     }
 }

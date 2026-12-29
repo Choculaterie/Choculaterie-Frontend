@@ -12,7 +12,7 @@ import { Component, OnInit, OnDestroy, inject, signal, computed, effect, viewChi
 import { TPipe } from '../../core/i18n/t.pipe';
 import { DatePipe, Location, isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -51,7 +51,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { UserLinkComponent } from '../../shared/components/user-link/user-link.component';
 import { UserImgPipe, TicketImgPipe, PromoImgPipe, promotionImageUrl } from '../../shared/pipes/image-url.pipe';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
-import { AdminTicketDialogComponent, AdminTicketDialogData, AdminTicketDialogResult } from './admin-ticket-dialog.component';
+import { AdminTicketDialogComponent, AdminTicketDialogData } from './admin-ticket-dialog.component';
 import { AdminUserDialogComponent, loadAdminUserDialogData } from './admin-user-dialog.component';
 import { AdminGiveawaysComponent } from './admin-giveaways.component';
 import { Role, ROLE_LABELS, Status, STATUS_LABELS, Visibility, Badge, BADGE_LABELS, BADGE_ICONS, resolveBadge, ADMIN_TAB } from '../../core/enums';
@@ -595,19 +595,23 @@ export class AdminComponent implements OnInit, OnDestroy {
                     return exists ? list.map(x => x.id === full.id ? full : x) : list;
                 });
                 const ref = this.dialog.open(AdminTicketDialogComponent, {
-                    data: { ticket: full } as AdminTicketDialogData,
+                    data: {
+                        ticket: full,
+                        onChange: (updated) => this.tickets.update(list => list.map(x => x.id === updated.id ? updated : x)),
+                    } as AdminTicketDialogData,
                     width: '620px',
                     maxWidth: '95vw',
                     maxHeight: '90vh',
                 });
-                ref.afterClosed().subscribe((result: AdminTicketDialogResult | undefined) => {
+                const page = this.router.url.split('?')[0];
+                const leftPage = () => this.router.url.split('?')[0] !== page;
+                const navigation = this.router.events.subscribe(event => {
+                    if (event instanceof NavigationEnd && leftPage()) ref.close();
+                });
+                ref.afterClosed().subscribe(() => {
+                    navigation.unsubscribe();
                     this.openedTicketId = null;
-                    this.router.navigate([], { queryParams: { tab: ADMIN_TAB.tickets, ticketId: null }, queryParamsHandling: 'merge', replaceUrl: true });
-                    if (result?.deleted) {
-                        this.tickets.update(list => list.filter(x => x.id !== full.id));
-                    } else if (result?.updated) {
-                        this.tickets.update(list => list.map(x => x.id === full.id ? result.updated! : x));
-                    }
+                    if (!leftPage()) this.router.navigate([], { queryParams: { tab: ADMIN_TAB.tickets, ticketId: null }, queryParamsHandling: 'merge', replaceUrl: true });
                 });
             },
             error: (err) => {
@@ -1872,24 +1876,6 @@ export class AdminComponent implements OnInit, OnDestroy {
                     this.selectedTicket.update(x => x ? { ...x, isRead: true } : null);
                 }
             },
-        });
-    }
-
-    deleteTicket(t: ContactTicketResponse): void {
-        const ref = this.dialog.open(ConfirmDialogComponent, {
-            data: { title: 'Delete Ticket', message: `Delete ticket "${t.title}"? This will also remove attached images.`, confirmText: COMMON.delete, warn: true } as ConfirmDialogData,
-        });
-        ref.afterClosed().subscribe((ok) => {
-            if (ok) {
-                this.adminApi.deleteApiAdminTicketsId(t.id as number).subscribe({
-                    next: () => {
-                        this.tickets.update(list => list.filter(x => x.id !== t.id));
-                        if (this.selectedTicket()?.id === t.id) this.selectedTicket.set(null);
-                        this.toast.success('Ticket deleted.');
-                    },
-                    error: (err) => this.toast.error(err.error?.detail ?? ADMIN.failed),
-                });
-            }
         });
     }
 

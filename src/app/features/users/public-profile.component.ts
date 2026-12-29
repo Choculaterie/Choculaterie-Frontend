@@ -315,7 +315,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
     }
     openZoom(path: string | null | undefined, avatar: boolean): void {
         if (!path) return;
-        openImageZoom(this.dialog, { src: userImageUrl(path), square: avatar });
+        openImageZoom(this.dialog, { images: [userImageUrl(path)], square: avatar });
     }
     readonly loading = signal(true);
     readonly error = signal('');

@@ -38,7 +38,7 @@ export class StatisticsComponent implements OnInit {
     private dialog = inject(MatDialog);
 
     zoom(src: string) {
-        openImageZoom(this.dialog, { src, square: true });
+        openImageZoom(this.dialog, { images: [src], square: true });
     }
     readonly iconUrl = (hash: string) => `${environment.apiProjectBasePath}/api/Statistics/icons/${hash}`;
     private http = inject(HttpClient);

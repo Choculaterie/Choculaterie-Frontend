@@ -882,3 +882,10 @@ form.inline-form > .mat-mdc-button-base {
   box-shadow: none;
   overflow: visible;
 }
+
+.image-zoom-dialog,
+.mat-mdc-dialog-container :is(img, canvas, video, image-cropper) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}

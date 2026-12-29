@@ -25,7 +25,9 @@ import {
 } from 'rxjs';
 
 import type {
-  PostApiContactBody
+  ContactTicketResponse,
+  PostApiContactBody,
+  TicketReplyRequest
 } from './generated.schemas';
 
 
@@ -124,6 +126,69 @@ if(postApiContactBody.CaptchaPositions !== undefined) {
     return this.http.post<TData>(
       `/api/Contact`,
       formData,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+ getApiContactTicketsId<TData = ContactTicketResponse>(id: number, options?: HttpClientBodyOptions): Observable<TData>;
+ getApiContactTicketsId<TData = ContactTicketResponse>(id: number, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ getApiContactTicketsId<TData = ContactTicketResponse>(id: number, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  getApiContactTicketsId<TData = ContactTicketResponse>(
+    id: number, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.get<TData>(
+      `/api/Contact/tickets/${id}`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.get<TData>(
+      `/api/Contact/tickets/${id}`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.get<TData>(
+      `/api/Contact/tickets/${id}`,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'body',
+      }
+    );
+  }
+ postApiContactTicketsIdReply<TData = ContactTicketResponse>(id: number, ticketReplyRequest: TicketReplyRequest, options?: HttpClientBodyOptions): Observable<TData>;
+ postApiContactTicketsIdReply<TData = ContactTicketResponse>(id: number, ticketReplyRequest: TicketReplyRequest, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
+ postApiContactTicketsIdReply<TData = ContactTicketResponse>(id: number, ticketReplyRequest: TicketReplyRequest, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
+  postApiContactTicketsIdReply<TData = ContactTicketResponse>(
+    id: number, ticketReplyRequest: TicketReplyRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    if (options?.observe === 'events') {
+      return this.http.post<TData>(
+      `/api/Contact/tickets/${id}/reply`,
+      ticketReplyRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'events',
+      }
+    );
+    }
+
+    if (options?.observe === 'response') {
+      return this.http.post<TData>(
+      `/api/Contact/tickets/${id}/reply`,
+      ticketReplyRequest,{
+        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+        observe: 'response',
+      }
+    );
+    }
+
+    return this.http.post<TData>(
+      `/api/Contact/tickets/${id}/reply`,
+      ticketReplyRequest,{
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'body',
       }

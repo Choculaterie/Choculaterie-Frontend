@@ -33,7 +33,8 @@ import { SessionService } from '../../core/services/session.service';
 import { ADMIN_TAB } from '../../core/enums/admin-tab';
 import { ToastService } from '../../core/services/toast.service';
 import { SCHEMATICS, DIALOGS, COMMON } from '../../i18n/labels';
-import { SchematicImgPipe } from '../../shared/pipes/image-url.pipe';
+import { openImageZoom } from '../../shared/components/image-zoom-dialog/image-zoom-dialog.component';
+import { SchematicImgPipe, schematicImageUrl } from '../../shared/pipes/image-url.pipe';
 import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 import { NumberFormatPipe } from '../../shared/pipes/number-format.pipe';
 
@@ -99,7 +100,6 @@ export class SchematicDetailComponent implements OnInit {
     readonly loading = signal(true);
     readonly error = signal('');
     readonly selectedImage = signal(0);
-    readonly imageFit = signal<'cover' | 'contain'>('cover');
     readonly editing = signal(false);
     readonly generateEmbed = signal<{ fileData: ArrayBuffer; fileName: string } | null>(null);
     readonly noDescriptionText = $localize`No description provided.`;
@@ -191,47 +191,11 @@ export class SchematicDetailComponent implements OnInit {
         return !!s && s.userId === (this.session.profile()?.id ?? '');
     }
 
-    constructor() {
-        effect(() => {
-            const s = this.schematic();
-            const idx = this.selectedImage();
-            if (!s || idx >= s.pictures.length) return;
-            const filePath = s.pictures[idx].filePath;
-            if (!filePath) return;
-            const url = filePath.startsWith('http')
-                ? filePath
-                : `${environment.apiBasePath}/images/schematics/${filePath.split('/').map(encodeURIComponent).join('/')}`;
-            this.checkImageTransparency(url).then(transparent => {
-                this.imageFit.set(transparent ? 'contain' : 'cover');
-            });
-        });
-    }
-
-    private checkImageTransparency(url: string): Promise<boolean> {
-        return new Promise(resolve => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                try {
-                    const size = 64;
-                    const canvas = document.createElement('canvas');
-                    canvas.width = size;
-                    canvas.height = size;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) { resolve(false); return; }
-                    ctx.drawImage(img, 0, 0, size, size);
-                    const data = ctx.getImageData(0, 0, size, size).data;
-                    for (let i = 3; i < data.length; i += 4) {
-                        if (data[i] < 255) { resolve(true); return; }
-                    }
-                    resolve(false);
-                } catch {
-                    resolve(false);
-                }
-            };
-            img.onerror = () => resolve(false);
-            img.src = url;
-        });
+    zoomPicture(): void {
+        const pictures = this.schematic()?.pictures ?? [];
+        if (!pictures.length) return;
+        openImageZoom(this.dialog, { images: pictures.map(p => schematicImageUrl(p.filePath)), index: this.selectedImage() })
+            .componentInstance.indexChange.subscribe(i => this.selectedImage.set(i));
     }
 
     ngOnInit(): void {

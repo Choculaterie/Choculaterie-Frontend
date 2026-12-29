@@ -397,6 +397,16 @@ export interface ContactTicketResponse {
   adminRepliedBy?: string | null;
   /** @nullable */
   userFilePath?: string | null;
+  messages?: TicketMessageResponse[] | null;
+}
+
+export interface TicketMessageResponse {
+  id: number | string;
+  body: string;
+  isStaff: boolean;
+  username: string | null;
+  userFilePath: string | null;
+  createdAt: string;
 }
 
 export interface TicketReplyRequest {
