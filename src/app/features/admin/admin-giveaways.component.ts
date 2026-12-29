@@ -12,14 +12,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { AdminGiveaway, BillingService, GiveawayClaim } from '../../api/billing';
+import { AdminGiveaway, BillingService } from '../../api/billing';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { translateText } from '../../core/i18n/translation.store';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
-import { UserLinkComponent } from '../../shared/components/user-link/user-link.component';
+import { GiveawayClaimsDialogComponent, GiveawayClaimsDialogData } from './giveaway-claims-dialog.component';
 import { PagedList } from './paged-list';
 
 @Component({
@@ -27,7 +27,7 @@ import { PagedList } from './paged-list';
     standalone: true,
     imports: [DatePipe, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule,
         MatInputModule, MatPaginatorModule, MatTableModule, MatTooltipModule, TPipe, EmptyStateComponent,
-        LoadingSpinnerComponent, UserLinkComponent],
+        LoadingSpinnerComponent],
     template: `
 <mat-card appearance="outlined">
     <mat-card-header><mat-card-title>{{ 'New giveaway link' | t }}</mat-card-title></mat-card-header>
@@ -78,16 +78,9 @@ import { PagedList } from './paged-list';
         <ng-container matColumnDef="claimed">
             <th mat-header-cell *matHeaderCellDef>{{ 'Claimed' | t }}</th>
             <td mat-cell *matCellDef="let g">
-                <button mat-button class="claimed-btn" [disabled]="!g.claimCount" (click)="toggleClaims(g)" [matTooltip]="'Show who claimed' | t">
+                <button mat-button class="claimed-btn" [disabled]="!g.claimCount" (click)="showClaims(g)" [matTooltip]="'Show who claimed' | t">
                     {{ g.claimCount }} / {{ g.maxClaims }}
                 </button>
-                @if (openCode() === g.code) {
-                <ol class="claims">
-                    @for (c of claims(); track c.userId) {
-                    <li><app-user-link [username]="c.userName ?? c.userId" /> <span class="muted">{{ c.claimedAt | date:'medium' }}</span></li>
-                    }
-                </ol>
-                }
             </td>
         </ng-container>
         <ng-container matColumnDef="status">
@@ -126,8 +119,6 @@ import { PagedList } from './paged-list';
         .muted { color: var(--mat-sys-on-surface-variant); font-size: 0.8rem; }
         .claimed-btn { margin-left: -12px; min-width: 0; }
         .note { padding-bottom: 0.6rem; }
-        .claims .muted { margin-left: 0.5rem; }
-        .claims { margin: 0.25rem 0 0.75rem; padding-left: 1.5rem; max-height: 260px; overflow-y: auto; }
     `],
 })
 export class AdminGiveawaysComponent implements OnInit {
@@ -139,8 +130,6 @@ export class AdminGiveawaysComponent implements OnInit {
     readonly giveaways = signal<AdminGiveaway[]>([]);
     readonly loading = signal(true);
     readonly creating = signal(false);
-    readonly openCode = signal<string | null>(null);
-    readonly claims = signal<GiveawayClaim[]>([]);
     readonly pager = new PagedList<AdminGiveaway>(inject(HttpClient), '/api/Admin/giveaways/paged', this.giveaways, this.loading);
 
     readonly form = inject(FormBuilder).nonNullable.group({
@@ -176,10 +165,12 @@ export class AdminGiveawaysComponent implements OnInit {
         });
     }
 
-    toggleClaims(g: AdminGiveaway): void {
-        if (this.openCode() === g.code) return this.openCode.set(null);
+    showClaims(g: AdminGiveaway): void {
         this.billing.adminGetGiveawayClaims(g.code).subscribe({
-            next: (list) => { this.claims.set(list); this.openCode.set(g.code); },
+            next: (claims) => {
+                const data: GiveawayClaimsDialogData = { giveaway: g, claims };
+                this.dialog.open(GiveawayClaimsDialogComponent, { data, width: '480px', maxWidth: '95vw' });
+            },
             error: () => this.toast.error(translateText('Could not load who claimed.')),
         });
     }

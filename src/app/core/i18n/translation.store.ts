@@ -13,6 +13,9 @@ const fixedLength = (source: string) => source.split(PLACEHOLDER).join('').lengt
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const map = signal<Record<string, string>>({});
+const active = signal(getLocale());
+export const activeLocale = active.asReadonly();
+let requested = '';
 
 const patterns = computed(() => Object.entries(map())
     .filter(([source]) => PLACEHOLDER.test(source))
@@ -49,7 +52,9 @@ export function translateText(text: string): string {
 }
 
 export async function loadTranslationMap(locale: string = getLocale()): Promise<void> {
+    requested = locale;
     if (locale === SOURCE_LOCALE) {
+        active.set(locale);
         map.set({});
         return;
     }
@@ -62,6 +67,8 @@ export async function loadTranslationMap(locale: string = getLocale()): Promise<
             .then((r) => (r.ok ? r.json() : { keys: [] }))
             .catch(() => ({ keys: [] })),
     ]) as [Record<string, string>, { keys: CatalogKey[] }];
+
+    if (requested !== locale) return;
 
     const byText: Record<string, string> = {};
     for (const k of catalog.keys ?? []) {
@@ -76,6 +83,7 @@ export async function loadTranslationMap(locale: string = getLocale()): Promise<
         }
     }
 
+    active.set(locale);
     map.set(byText);
 }
 

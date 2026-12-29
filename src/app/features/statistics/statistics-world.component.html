@@ -30,7 +30,7 @@
                     <table mat-table [dataSource]="view.visible()" matSort [matSortActive]="view.sort().active" [matSortDirection]="view.sort().direction"
                         [matSortDisabled]="index === 0" (matSortChange)="sortBy($event)" class="full-width" [class.wide]="index === 2">
                         <ng-container matColumnDef="label">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ (index === 2 ? 'Item' : index === 3 ? 'Mob' : 'Statistic') | t }}</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ index === 2 ? itemHeader() : ((index === 3 ? 'Mob' : 'Statistic') | t) }}</th>
                             <td mat-cell *matCellDef="let row">{{ row.label }}</td>
                         </ng-container>
                         <ng-container matColumnDef="value">

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,9 +11,9 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, firstValueFrom, of } from 'rxjs';
-import { getLocale, SOURCE_LOCALE } from '../../core/i18n/locale';
+import { SOURCE_LOCALE } from '../../core/i18n/locale';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { tKeys, translateText } from '../../core/i18n/translation.store';
+import { activeLocale, tKeys, translateText } from '../../core/i18n/translation.store';
 import { queryInt, queryParam, updateQuery } from '../../shared/utils/url-state';
 
 export const PLAY_TIME = 'minecraft.custom:minecraft.play_time';
@@ -86,7 +86,7 @@ const DEATH_KEYS: Record<string, string> = {
 };
 tKeys('Spear', 'Thrown');
 
-let namesRequest: Promise<Record<string, string>> | null = null;
+const loadedNames = signal<Record<string, Record<string, string>>>({});
 
 @Component({
     selector: 'app-statistics-world',
@@ -105,12 +105,13 @@ export class StatisticsWorldComponent {
     readonly tabs = ['Activity', 'General', 'Items', 'Mobs', 'All'];
     readonly tabLabels = computed(() => [translateText('Activity'), this.official('stat.generalButton', 'General'),
         this.official('stat.itemsButton', 'Items'), this.official('stat.mobsButton', 'Mobs'), translateText('All')]);
+    readonly itemHeader = computed(() => this.official('entity.minecraft.item', 'Item'));
     readonly itemLabels = computed(() => ITEM_LABELS.map((label, i) => this.official(`stat_type.minecraft.${ITEM_COLUMNS[i]}`, label)));
     readonly mobLabels = computed(() => MOB_LABELS.map(label => translateText(label)));
     readonly itemColumns = ITEM_COLUMNS;
     readonly mobColumns = MOB_COLUMNS;
     readonly sizes = [25, 50, 100];
-    readonly names = signal<Record<string, string>>({});
+    readonly names = computed(() => loadedNames()[activeLocale()] ?? {});
     readonly tab = signal(queryInt('statsTab', 0, [0, 1, 2, 3, 4]));
     readonly size = signal(queryInt('statsPageSize', 25, this.sizes));
     readonly views = this.tabs.map((_, tab) => {
@@ -157,13 +158,15 @@ export class StatisticsWorldComponent {
     }
 
     constructor() {
-        namesRequest ??= this.loadNames();
-        namesRequest.then(names => this.names.set(names));
+        effect(() => {
+            const locale = activeLocale();
+            if (untracked(loadedNames)[locale]) return;
+            this.loadNames(locale).then(names => loadedNames.update(all => ({ ...all, [locale]: names })));
+        });
     }
 
-    private loadNames(): Promise<Record<string, string>> {
+    private loadNames(locale: string): Promise<Record<string, string>> {
         const names = (url: string) => this.http.get<Record<string, string>>(url);
-        const locale = getLocale();
         const saved = locale === SOURCE_LOCALE ? 'minecraft-names' : `minecraft-names.${locale.split('-')[0]}`;
         return firstValueFrom(names(`/api/Translations/minecraft/${locale}`).pipe(
             catchError(() => names(`/assets/${saved}.json`)),
@@ -223,7 +226,7 @@ export class StatisticsWorldComponent {
     }
 
     private official(key: string, label: string) {
-        return getLocale() === SOURCE_LOCALE ? label : this.pretty(this.names()[key] ?? label);
+        return activeLocale() === SOURCE_LOCALE ? label : this.pretty(this.names()[key] ?? label);
     }
 
     private game(id: string) {
@@ -365,6 +368,6 @@ export class StatisticsWorldComponent {
     }
 
     private date(ms: number) {
-        return new Date(ms).toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+        return new Date(ms).toLocaleString(activeLocale(), { dateStyle: 'medium', timeStyle: 'short' });
     }
 }
