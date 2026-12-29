@@ -240,7 +240,7 @@ function describeExpr(expr: string): string {
 
                     <div class="fq-box fq-box--target">
                         <div class="fq-box-title">{{ localeLabel() }}</div>
-                        <textarea class="fq-textarea" rows="3" [ngModel]="draft(st)"
+                        <textarea #target class="fq-textarea" rows="3" [ngModel]="draft(st)"
                             (ngModelChange)="setDraft(st, $event)"
                             (keydown.control.enter)="saveAndNext(st)" [readonly]="!canEdit()"
                             [placeholder]="'Type the translation here' | t"></textarea>
@@ -252,7 +252,7 @@ function describeExpr(expr: string): string {
                             <button mat-stroked-button class="fq-ph-chip"
                                 [disabled]="!canEdit() || remaining(st, ph) <= 0"
                                 (mousedown)="$event.preventDefault()"
-                                (click)="insert(st, ph.label)">
+                                (click)="insert(st, ph.label, target)">
                                 <strong>{{ ph.label }}</strong>
                             </button>
                             }
@@ -876,11 +876,17 @@ export class TranslationsComponent implements OnInit {
         return out;
     }
 
-    insert(st: CatalogString, label: string): void {
+    insert(st: CatalogString, label: string, target: HTMLTextAreaElement): void {
         if (this.remaining(st, { token: '', label, hint: '' }) <= 0) return;
-        const current = this.draft(st);
-        const needsSpace = current.length > 0 && !/\s$/.test(current);
-        this.setDraft(st, `${current}${needsSpace ? ' ' : ''}${label}`);
+        if (document.activeElement !== target) {
+            target.focus();
+            target.setSelectionRange(target.value.length, target.value.length);
+        }
+        const { value, selectionStart: start, selectionEnd: end } = target;
+        const atEnd = start === value.length;
+        const text = atEnd && /[\p{L}\p{N}.,:;!?]$/u.test(value) ? ` ${label}` : label;
+        if (!document.execCommand('insertText', false, text)) target.setRangeText(text, start, end, 'end');
+        this.setDraft(st, target.value);
     }
 
     remaining(st: CatalogString, ph: PlaceholderHint): number {

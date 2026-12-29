@@ -1,3 +1,4 @@
+import { translateText } from '../../core/i18n/translation.store';
 import { SubscriptionActionsService } from '../../core/services/subscription-actions.service';
 import { Component, ElementRef, Injector, OnDestroy, OnInit, TemplateRef, afterNextRender, inject, signal, computed, viewChild, viewChildren } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,6 +25,8 @@ import { MatIconModule } from '@angular/material/icon';
 
 const CHECKOUT_HOP_KEY = 'premium-checkout-hop';
 const REFERRAL_KEY = 'chocu-referral-code';
+
+const COPY_LABELS = { amount: 'Amount', address: 'Address' };
 
 @Component({
     selector: 'app-premium',
@@ -486,7 +489,8 @@ export class PremiumComponent implements OnInit, OnDestroy {
         this.qr.set(null);
     }
 
-    async copy(value: string, what: string): Promise<void> {
+    async copy(value: string, label: keyof typeof COPY_LABELS): Promise<void> {
+        const what = translateText(COPY_LABELS[label]);
         try {
             await navigator.clipboard.writeText(value);
             this.toast.success(`${what} copied`);

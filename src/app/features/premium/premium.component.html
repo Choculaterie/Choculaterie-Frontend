@@ -313,7 +313,7 @@
                         <label>{{ 'Amount' | t }}</label>
                         <div class="copy-row">
                             <code>{{ invoice()!.xmr }} XMR</code>
-                            <button mat-icon-button [matTooltip]="'Copy' | t" (click)="copy(invoice()!.xmr, 'Amount')">
+                            <button mat-icon-button [matTooltip]="'Copy' | t" (click)="copy(invoice()!.xmr, 'amount')">
                                 <mat-icon svgIcon="mc:ui/overlapping_sheets"></mat-icon>
                             </button>
                         </div>
@@ -322,7 +322,7 @@
                         <label>{{ 'Address' | t }}</label>
                         <div class="copy-row">
                             <code class="address">{{ invoice()!.address }}</code>
-                            <button mat-icon-button [matTooltip]="'Copy' | t" (click)="copy(invoice()!.address, 'Address')">
+                            <button mat-icon-button [matTooltip]="'Copy' | t" (click)="copy(invoice()!.address, 'address')">
                                 <mat-icon svgIcon="mc:ui/overlapping_sheets"></mat-icon>
                             </button>
                         </div>
