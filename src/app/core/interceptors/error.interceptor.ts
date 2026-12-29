@@ -38,8 +38,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
                     const storedRefresh = session.getRefreshToken();
                     if (!storedRefresh) {
-                        session.clear();
-                        toast.error(ERRORS.sessionExpired);
+                        session.expire();
                         return throwError(() => error);
                     }
 
@@ -50,7 +49,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                         return authApi.postApiAuthRefresh({ refreshToken: storedRefresh }).pipe(
                             switchMap((res) => {
                                 isRefreshing = false;
-                                session.setSession(res);
+                                session.setSession(res, session.isImpersonating());
                                 refreshToken$.next(res.token);
 
                                 return next(req.clone({
@@ -60,8 +59,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                             catchError((refreshErr) => {
                                 isRefreshing = false;
                                 refreshToken$.next(null);
-                                session.clear();
-                                toast.error(ERRORS.sessionExpired);
+                                if (refreshErr instanceof HttpErrorResponse && refreshErr.status === 401) session.expire();
                                 return throwError(() => refreshErr);
                             }),
                         );

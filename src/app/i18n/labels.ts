@@ -323,7 +323,6 @@ export const COMMON = {
 };
 
 export const ERRORS = {
-    sessionExpired: 'Your session has expired. Please sign in again.',
     noPermission: 'You do not have permission to do that.',
     serverError: (status: number) => `Server error (${status}). Try again later.`,
 };

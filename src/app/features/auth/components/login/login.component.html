@@ -3,7 +3,7 @@
     <mat-card-header>
       <mat-card-title>@if (step() === 'login') { <span>{{ 'Sign in' | t }}</span> } @else { <span>{{ 'Verify your identity' | t }}</span> }</mat-card-title>
       <mat-card-subtitle>
-        @if (step() === 'login') { <span>{{ 'Welcome back to Choculaterie' | t }}</span> }
+        @if (step() === 'login') { <span>{{ (expiredUser() ? 'Your session has expired. Please sign in again.' : 'Welcome back to Choculaterie') | t }}</span> }
         @else { <span>{{ 'A code was sent to your email' | t }}</span> }
       </mat-card-subtitle>
     </mat-card-header>
@@ -18,6 +18,18 @@
 
       @if (step() === 'login') {
       <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+        @if (expiredUser(); as user) {
+        <div class="expired-user">
+          @if (user.filePath) {
+          <img class="avatar" [src]="user.filePath | userImg" alt="" />
+          } @else {
+          <span class="avatar"><mat-icon svgIcon="mc:people/guy"></mat-icon></span>
+          }
+          <span class="name">{{ user.username }}</span>
+          <button mat-button type="button" [disabled]="loading()" (click)="useAnotherAccount()">{{ 'Not you?' | t }}</button>
+          <input class="autofill-username" type="text" formControlName="identifier" autocomplete="username" tabindex="-1" aria-hidden="true" readonly />
+        </div>
+        } @else {
         <mat-form-field class="full-width" appearance="outline">
           <mat-label>{{ 'Email or Username' | t }}</mat-label>
           <input matInput type="text" formControlName="identifier" autocomplete="username" />
@@ -26,6 +38,7 @@
             @if (loginForm.get('identifier')?.hasError('required')) { <span>{{ 'Email or username is required' | t }}</span> }
           </mat-error>
         </mat-form-field>
+        }
 
         <mat-form-field class="full-width" appearance="outline">
           <mat-label>{{ 'Password' | t }}</mat-label>

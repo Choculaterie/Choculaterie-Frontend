@@ -15,6 +15,7 @@ import { CaptchaComponent } from '../../../../shared/components/captcha/captcha.
 import type { CaptchaPositionDto } from '../../../../api/generated.schemas';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AUTH } from '../../../../i18n/labels';
+import { UserImgPipe } from '../../../../shared/pipes/image-url.pipe';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
@@ -30,6 +31,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatDividerModule,
     MatTooltipModule,
     CaptchaComponent,
+    UserImgPipe,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -55,8 +57,10 @@ export class LoginComponent implements OnDestroy {
   readonly hidePassword = signal(true);
   readonly captchaData = signal<{ captchaId: string; captchaPositions: CaptchaPositionDto[] } | null>(null);
 
+  readonly expiredUser = signal(this.session.expiredUser());
+
   loginForm = this.fb.nonNullable.group({
-    identifier: ['', Validators.required],
+    identifier: [this.expiredUser()?.username ?? '', Validators.required],
     password: ['', Validators.required],
   });
 
@@ -66,6 +70,13 @@ export class LoginComponent implements OnDestroy {
 
   onCaptchaSolved(data: { captchaId: string; captchaPositions: CaptchaPositionDto[] }): void {
     this.captchaData.set(data);
+  }
+
+  useAnotherAccount(): void {
+    this.session.forgetExpiredUser();
+    this.expiredUser.set(null);
+    this.loginForm.reset({ identifier: '', password: '' });
+    this.errorMsg.set('');
   }
 
   submitLogin(): void {
@@ -79,6 +90,7 @@ export class LoginComponent implements OnDestroy {
       password,
       captchaId: cd?.captchaId ?? null,
       captchaPositions: cd?.captchaPositions ?? null,
+      deviceToken: this.session.getDeviceToken(),
     }).subscribe({
       next: (res) => {
         this.loading.set(false);

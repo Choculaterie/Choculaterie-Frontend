@@ -44,7 +44,8 @@ import { LEGAL_LINK_LABELS } from '../../../features/legal/legal-consent.compone
         }
         .footer-links {
             display: flex;
-            gap: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem 1rem;
             align-items: center;
         }
         .footer-links a {

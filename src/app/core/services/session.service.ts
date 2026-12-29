@@ -6,6 +6,13 @@ const TOKEN_KEY = 'auth_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_KEY = 'auth_user';
 const IMPERSONATOR_KEY = 'auth_impersonator';
+const DEVICE_TOKEN_KEY = 'auth_device';
+const EXPIRED_USER_KEY = 'auth_expired_user';
+
+export interface ExpiredUser {
+    username: string;
+    filePath: string | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
@@ -33,6 +40,8 @@ export class SessionService {
         localStorage.setItem(REFRESH_TOKEN_KEY, session.refreshToken);
         localStorage.setItem(USER_KEY, JSON.stringify(session));
         if (!keepImpersonator) {
+            if (session.deviceToken) localStorage.setItem(DEVICE_TOKEN_KEY, session.deviceToken);
+            this.forgetExpiredUser();
             localStorage.removeItem(IMPERSONATOR_KEY);
             this._impersonating.set(false);
         }
@@ -73,6 +82,37 @@ export class SessionService {
 
     getRefreshToken(): string | null {
         return localStorage.getItem(REFRESH_TOKEN_KEY);
+    }
+
+    getDeviceToken(): string | null {
+        return localStorage.getItem(DEVICE_TOKEN_KEY);
+    }
+
+    expiredUser(): ExpiredUser | null {
+        try {
+            const raw = localStorage.getItem(EXPIRED_USER_KEY);
+            return raw ? (JSON.parse(raw) as ExpiredUser) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    forgetExpiredUser(): void {
+        localStorage.removeItem(EXPIRED_USER_KEY);
+    }
+
+    expire(): void {
+        const user = this._user();
+        if (!user || this._impersonating()) {
+            this.clear();
+            return;
+        }
+        const username = this._profile()?.username ?? user.username;
+        const navigation = this.router.getCurrentNavigation();
+        const url = navigation ? this.router.serializeUrl(navigation.extractedUrl) : this.router.url;
+        this.clear(false);
+        localStorage.setItem(EXPIRED_USER_KEY, JSON.stringify({ username, filePath: user.filePath }));
+        this.router.navigate(['/auth/login'], { queryParams: url === '/' || url.startsWith('/auth') ? {} : { returnUrl: url } });
     }
 
     clear(redirect = true): void {

@@ -600,6 +600,8 @@ export interface LoginRequest {
   captchaId: string | null;
   /** @nullable */
   captchaPositions: CaptchaPositionDto[] | null;
+  /** @nullable */
+  deviceToken?: string | null;
 }
 
 export interface LoginResponse {
@@ -609,6 +611,8 @@ export interface LoginResponse {
   role: string;
   /** @nullable */
   filePath: string | null;
+  /** @nullable */
+  deviceToken?: string | null;
 }
 
 export interface ModListItemResponse {
