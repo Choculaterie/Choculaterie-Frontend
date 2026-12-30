@@ -5,7 +5,7 @@ const BACKEND = process.env.CHOCULATERIE_BACKEND ?? '../Choculaterie-Backend/Cho
 export const SERVER_MESSAGES = 'tools/server-messages.json';
 
 const FOLDERS = ['Controllers', 'Services', 'Attributes', 'Extensions'];
-const NOT_FOR_WEBSITE = /^(LitematicDownloader|SaveManagerAPI|SaveSync|SaveKey|StatusChecker|McAvatar|BlobStore|LocalFileStore|LogRetention|FTP|FileSigning|LitematicIsometric|Monero(Service|Wallet)|Stripe(Service|Pricing)|VideoProcessing|SchemConverter|.*Email|.*Log)/;
+const NOT_FOR_WEBSITE = /^(LitematicDownloader|SaveManagerAPI|SaveSync|SaveKey|StatusChecker|McAvatar|BlobStore|LocalFileStore|LogRetention|FTP|FileSigning|LitematicIsometric|Monero(Service|Wallet)|Stripe(Service|Pricing)|VideoProcessing|SchemConverter|TicketMail|.*Email|.*Log)/;
 const SHOWN = /\b(message|error|detail|instructions) = |(BadRequest|NotFound|Unauthorized|Conflict)\(\s*\$?$|=> \$?$|return \$?$|throw new|(SendAsync|SendManyAsync|NotifyAsync)\(|new CaptchaChallenge\(|\? \$?$|: \$?$/;
 const DEVELOPER_ONLY = /buttonText:|reason: |externalRef|LogBilling|AddEvent|Description = |Details = |FOR UPDATE/;
 const NOT_SHOWN = /\blog(ger)?\b\s*\.|_log|Log(Information|Warning|Error|Debug)|\[(Http|Route|Description|Tags)|email\.SendAsync|Headers|\.Replace\(|Console\.|Regex|GetSection|config\[/i;

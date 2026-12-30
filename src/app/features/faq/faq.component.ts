@@ -1,7 +1,10 @@
 import { MediaSkeletonDirective } from '../../shared/directives/media-skeleton.directive';
 import {
-    Component, OnInit, ViewChild, signal, inject,
+    Component, DestroyRef, OnInit, ViewChild, signal, inject,
 } from '@angular/core';
+import { Location } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute } from '@angular/router';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -19,6 +22,8 @@ import { CaptchaComponent } from '../../shared/components/captcha/captcha.compon
 import type { FaqResponse, CaptchaPositionDto } from '../../api/generated.schemas';
 import { PROFILE } from '../../i18n/labels';
 import { getLocale } from '../../core/i18n/locale';
+import { TicketDialogComponent, type TicketDialogData } from '../../shared/components/ticket-dialog/ticket-dialog.component';
+import { updateQuery } from '../../shared/utils/url-state';
 
 @Component({
     selector: 'app-faq',
@@ -45,6 +50,10 @@ export class FaqComponent implements OnInit {
     private fb = inject(FormBuilder);
     readonly session = inject(SessionService);
     private toast = inject(ToastService);
+    private route = inject(ActivatedRoute);
+    private location = inject(Location);
+    private dialog = inject(MatDialog);
+    private destroyRef = inject(DestroyRef);
 
     readonly faqs = signal<FaqResponse[]>([]);
     readonly loadingFaqs = signal(true);
@@ -66,6 +75,22 @@ export class FaqComponent implements OnInit {
         this.faqApi.getApiFaq({ params: { lang: getLocale() } }).subscribe({
             next: (items) => { this.faqs.set(items); this.loadingFaqs.set(false); },
             error: () => this.loadingFaqs.set(false),
+        });
+
+        const ticketId = Number(this.route.snapshot.queryParams['ticket']);
+        if (ticketId > 0 && this.session.isAuthenticated()) this.openTicket(ticketId);
+    }
+
+    private openTicket(ticketId: number): void {
+        const data: TicketDialogData = { ticketId, title: `#${ticketId}` };
+        const ref = this.dialog.open(TicketDialogComponent, { width: '620px', maxWidth: '95vw', maxHeight: '90vh', data });
+        let left = false;
+        this.destroyRef.onDestroy(() => {
+            left = true;
+            ref.close();
+        });
+        ref.afterClosed().subscribe(() => {
+            if (!left) updateQuery(this.location, { ticket: null });
         });
     }
 

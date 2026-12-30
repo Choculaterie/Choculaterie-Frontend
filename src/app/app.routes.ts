@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, Routes, UrlMatchResult, UrlSegment } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { authGuard, roleGuard } from './core/guards';
 
 const TRANSLATIONS_PARAMS = ['loc', 'section', 'group', 'index'];
@@ -91,6 +91,11 @@ export const routes: Routes = [
         data: { doc: 'privacy' },
         loadComponent: () =>
             import('./features/legal/legal-page.component').then((m) => m.LegalPageComponent),
+    },
+    {
+        path: 'tickets/:ticket',
+        canActivate: [authGuard, ({ params }: ActivatedRouteSnapshot) => inject(Router).createUrlTree(['/faq'], { queryParams: { ticket: params['ticket'] } })],
+        children: [],
     },
     {
         path: 'faq',
