@@ -889,3 +889,8 @@ form.inline-form > .mat-mdc-button-base {
   user-select: none;
   -webkit-user-drag: none;
 }
+
+:is(img, canvas, video, model-viewer) {
+  -webkit-user-select: none;
+  user-select: none;
+}
