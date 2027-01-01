@@ -344,28 +344,3 @@
     }
 
 }
-.supporter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0 auto 0.9rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    color: var(--mat-sys-on-surface);
-    text-decoration: none;
-    background: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
-
-    .supporter-pill-icon {
-        --icon-size: 1.5em;
-        flex: none;
-        width: var(--icon-size);
-        height: var(--icon-size);
-        transform: translateY(0.05em);
-        image-rendering: pixelated;
-    }
-
-    &:hover {
-        background: color-mix(in srgb, var(--mat-sys-primary) 26%, transparent);
-    }
-}

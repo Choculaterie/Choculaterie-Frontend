@@ -157,28 +157,6 @@
     margin: 1.5rem auto 0;
 }
 
-.supporter-banner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0 auto 1.5rem;
-    padding: 0.6rem 1rem;
-    max-width: 620px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
-    text-align: center;
-
-    .supporter-icon {
-        --icon-size: 1.5em;
-        flex: none;
-        width: var(--icon-size);
-        height: var(--icon-size);
-        transform: translateY(0.05em);
-        image-rendering: pixelated;
-    }
-}
-
 .trial-card {
     margin-bottom: 2rem;
 

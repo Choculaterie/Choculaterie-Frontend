@@ -98,12 +98,6 @@
             <span>{{ 'Support the Services' | t }}</span>
         </h2>
         <p>{{ 'Help me to continue providing free, ad-free, and tracking-free cloud services!' | t }}</p>
-        @if (supportersLeft() > 0) {
-        <a routerLink="/premium" class="supporter-pill settle-in">
-            <img src="/supporter.png" alt="" aria-hidden="true" class="supporter-pill-icon" draggable="false" />
-            <span>{{ 'First 100 supporters get the Supporter badge' | t }}</span>
-        </a>
-        }
         <div class="support-actions">
             <a href="https://ko-fi.com/choculat" target="_blank" rel="noopener noreferrer" class="support-btn kofi-btn">
                 <mat-icon svgIcon="mc:misc/coffee" class="support-btn-icon"></mat-icon>

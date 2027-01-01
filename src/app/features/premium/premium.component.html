@@ -7,13 +7,6 @@
         <p>{{ 'Support the project and unlock extra perks.' | t }}</p>
     </header>
 
-    @if (supportersLeft() > 0) {
-    <div class="supporter-banner settle-in">
-        <img src="/supporter.png" alt="" aria-hidden="true" class="supporter-icon" draggable="false" />
-        <span>{{ 'First 100 supporters get the Supporter badge' | t }}</span>
-    </div>
-    }
-
     @if (claimInfo(); as c) {
     <mat-card appearance="outlined" class="status-card claim-card settle-in">
         <mat-card-content>
